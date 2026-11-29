@@ -26,6 +26,7 @@ class AssessmentResultFactory extends Factory
             'score' => fake()->numberBetween(40, 95),
             'attempts' => 1,
             'term' => 4,
+            'academic_year' => 2026,
             'taken_on' => now()->toDateString(),
         ];
     }

@@ -20,20 +20,30 @@ final class LearnerReportRepository
     /**
      * @return array<string, mixed>|null
      */
-    public function forStudent(User $student): ?array
+    public function forStudent(User $student, ?int $year = null): ?array
     {
+        $targetYear = $year ?? (int) date('Y');
         $subjects = $student->learnerSubjects()
+            ->where('academic_year', $targetYear)
             ->with(['topicMasteries', 'assessmentResults'])
             ->orderBy('name')
             ->get()
             ->filter(fn (LearnerSubject $subject): bool => $this->hasAnyAverage($subject));
 
         if ($subjects->isEmpty()) {
+            $subjects = $student->learnerSubjects()
+                ->with(['topicMasteries', 'assessmentResults'])
+                ->orderBy('name')
+                ->get()
+                ->filter(fn (LearnerSubject $subject): bool => $this->hasAnyAverage($subject));
+        }
+
+        if ($subjects->isEmpty()) {
             return null;
         }
 
         return [
-            'student' => ['name' => $student->name, 'grade' => $this->gradeFor($student)],
+            'student' => ['name' => $student->name, 'grade' => $this->gradeFor($student, $targetYear), 'academic_year' => $targetYear],
             'terms' => self::TERMS,
             'target' => 75,
             'subjects' => $subjects->map(fn (LearnerSubject $subject): array => $this->subjectArray($subject))->values()->all(),
@@ -45,16 +55,26 @@ final class LearnerReportRepository
      *
      * @return list<int>|null
      */
-    public function termAveragesFor(User $student, string $subjectName): ?array
+    public function termAveragesFor(User $student, string $subjectName, ?int $year = null): ?array
     {
-        $subject = $student->learnerSubjects()->whereRaw('lower(name) = ?', [mb_strtolower($subjectName)])->first();
+        $query = $student->learnerSubjects()->whereRaw('lower(name) = ?', [mb_strtolower($subjectName)]);
+        if ($year !== null) {
+            $query->where('academic_year', $year);
+        }
+
+        $subject = $query->latest('academic_year')->first();
 
         return $subject !== null && $this->hasAnyAverage($subject) ? array_values(array_filter($this->recordedAverages($subject), fn (?int $mark): bool => $mark !== null)) : null;
     }
 
-    private function gradeFor(User $student): int
+    private function gradeFor(User $student, ?int $year = null): int
     {
-        return (int) ($student->enrolledClasses()->max('grade') ?? self::DEFAULT_GRADE);
+        $query = $student->enrolledClasses();
+        if ($year !== null) {
+            $query->where('school_classes.academic_year', $year);
+        }
+
+        return (int) ($query->max('grade') ?? self::DEFAULT_GRADE);
     }
 
     private function hasAnyAverage(LearnerSubject $subject): bool

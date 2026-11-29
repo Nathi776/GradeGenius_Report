@@ -157,6 +157,17 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::in(['student', 'parent', 'teacher'])],
+            'teacher_code' => [
+                Rule::requiredIf($request->input('role') === 'teacher'),
+                'nullable',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $expected = config('auth.teacher_registration_code');
+                    if (! empty($expected) && $value !== $expected) {
+                        $fail('A valid school staff invite code is required to register as a teacher.');
+                    }
+                },
+            ],
             'parent_email' => [
                 Rule::excludeIf($request->input('role') !== 'student'),
                 'nullable',

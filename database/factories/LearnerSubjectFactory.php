@@ -21,6 +21,7 @@ class LearnerSubjectFactory extends Factory
         return [
             'student_id' => User::factory()->state(['role' => 'student']),
             'name' => 'Mathematics',
+            'academic_year' => 2026,
             'target' => 70,
             'term_averages' => [60, 64, 68, 72],
             'questions_attempted' => 100,

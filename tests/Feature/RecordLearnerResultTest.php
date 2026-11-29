@@ -6,6 +6,7 @@ use App\Models\AssessmentResult;
 use App\Models\LearnerSubject;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Services\LearnerReportRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -102,5 +103,71 @@ class RecordLearnerResultTest extends TestCase
         $this->actingAs($teacher)->get("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results/create")
             ->assertOk()
             ->assertSee('Record a mark for '.$student->name);
+    }
+
+    public function test_assessments_across_multiple_academic_years_are_isolated(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $student = User::factory()->create(['role' => 'student']);
+
+        $class2025 = SchoolClass::factory()->create([
+            'teacher_id' => $teacher->id,
+            'subject' => 'Mathematics',
+            'academic_year' => 2025,
+            'target' => 70,
+        ]);
+        $class2025->learners()->attach($student->id);
+
+        $class2026 = SchoolClass::factory()->create([
+            'teacher_id' => $teacher->id,
+            'subject' => 'Mathematics',
+            'academic_year' => 2026,
+            'target' => 75,
+        ]);
+        $class2026->learners()->attach($student->id);
+
+        // Record Term 1 mark for 2025
+        $this->actingAs($teacher)->post("/teacher/classes/{$class2025->id}/learners/{$student->id}/results", $this->payload([
+            'score' => 50,
+            'term' => 1,
+            'title' => '2025 Term 1 Test',
+            'taken_on' => '2025-03-15',
+        ]))->assertSessionHasNoErrors();
+
+        // Record Term 1 mark for 2026
+        $this->actingAs($teacher)->post("/teacher/classes/{$class2026->id}/learners/{$student->id}/results", $this->payload([
+            'score' => 90,
+            'term' => 1,
+            'title' => '2026 Term 1 Test',
+            'taken_on' => '2026-03-15',
+        ]))->assertSessionHasNoErrors();
+
+        // Verify two distinct subjects exist for the student
+        $subjects = LearnerSubject::where('student_id', $student->id)->where('name', 'Mathematics')->get();
+        $this->assertCount(2, $subjects);
+
+        $subject2025 = $subjects->firstWhere('academic_year', 2025);
+        $subject2026 = $subjects->firstWhere('academic_year', 2026);
+
+        $this->assertNotNull($subject2025);
+        $this->assertNotNull($subject2026);
+
+        // Crucial: 2025 Term 1 is 50%, NOT merged with 2026
+        $this->assertSame([50, null, null, null], $subject2025->term_averages);
+        // Crucial: 2026 Term 1 is 90%, NOT merged with 2025
+        $this->assertSame([90, null, null, null], $subject2026->term_averages);
+
+        $repo = app(LearnerReportRepository::class);
+        $report2025 = $repo->forStudent($student, 2025);
+        $report2026 = $repo->forStudent($student, 2026);
+
+        $this->assertSame(2025, $report2025['student']['academic_year']);
+        $this->assertSame(2026, $report2026['student']['academic_year']);
+
+        $math2025 = collect($report2025['subjects'])->firstWhere('name', 'Mathematics');
+        $math2026 = collect($report2026['subjects'])->firstWhere('name', 'Mathematics');
+
+        $this->assertSame([50, null, null, null], $math2025['term_averages']);
+        $this->assertSame([90, null, null, null], $math2026['term_averages']);
     }
 }

@@ -36,28 +36,38 @@ final class TeacherDashboardService
             $latest = [];
             $atRisk = 0;
             foreach ($class['learners'] as $learner) {
-                if ($learner['term_averages'] === []) {
+                $termAverages = $learner['term_averages'] ?? [];
+                $recordedMarks = [];
+                foreach ($termAverages as $i => $mark) {
+                    if ($mark !== null && is_numeric($mark)) {
+                        $recordedMarks[$i] = (int) $mark;
+                        if (isset($termTotals[$i])) {
+                            $termTotals[$i] += (int) $mark;
+                            $termCounts[$i]++;
+                        }
+                    }
+                }
+
+                if ($recordedMarks === []) {
                     continue;
                 }
 
-                $current = (int) end($learner['term_averages']);
+                $current = end($recordedMarks);
+                $first = reset($recordedMarks);
                 $latest[] = $current;
-                foreach ($learner['term_averages'] as $i => $mark) {
-                    $termTotals[$i] += $mark;
-                    $termCounts[$i]++;
-                }
-                $reasons = $this->riskReasons($learner['term_averages']);
+
+                $reasons = $this->riskReasons(array_values($recordedMarks));
                 $atRisk += $reasons === [] ? 0 : 1;
                 $learners[$learner['id']] = [
                     'id' => $learner['id'],
                     'name' => $learner['name'],
                     'class' => $class['subject'].' · '.$class['name'],
                     'average' => $current,
-                    'change' => $current - $learner['term_averages'][0],
+                    'change' => $current - $first,
                     'reasons' => $reasons,
                 ];
             }
-            $average = $this->mean($latest);
+            $average = $latest === [] ? null : $this->mean($latest);
             $classes[] = [
                 'key' => $class['key'],
                 'name' => $class['name'],
@@ -81,8 +91,10 @@ final class TeacherDashboardService
         $top = array_values(array_filter($learners, fn (array $l): bool => $l['average'] >= self::TOP_AT_LEAST));
         usort($top, fn (array $a, array $b): int => [$b['average'], $a['name']] <=> [$a['average'], $b['name']]);
 
-        $currentAverage = $this->mean(array_column($learners, 'average'));
+        $averages = array_column($learners, 'average');
+        $currentAverage = $averages === [] ? null : $this->mean($averages);
         $firstAverage = $trend[0] ?? $currentAverage;
+        $change = ($currentAverage !== null && $firstAverage !== null) ? $currentAverage - $firstAverage : 0;
 
         return [
             'teacher' => $data['teacher'],
@@ -91,7 +103,7 @@ final class TeacherDashboardService
                 'students' => count($learners),
                 'class_count' => count($classes),
                 'average' => $currentAverage,
-                'change' => $currentAverage - $firstAverage,
+                'change' => $change,
                 'first_term' => $terms[0] ?? '',
                 'at_risk' => count($atRiskList),
                 'top_count' => count($top),
@@ -105,7 +117,7 @@ final class TeacherDashboardService
             'trend' => ['labels' => $terms, 'points' => $trend],
             'classes' => $classes,
             'review' => array_slice($atRiskList, 0, 5),
-            'insights' => $this->insights($classes, count($atRiskList), $currentAverage - $firstAverage, $firstAverage === $currentAverage ? '' : $terms[0] ?? ''),
+            'insights' => $this->insights($classes, count($atRiskList), $change, $firstAverage === $currentAverage ? '' : $terms[0] ?? ''),
         ];
     }
 

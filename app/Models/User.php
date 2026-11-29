@@ -128,6 +128,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function enrolledClasses(): BelongsToMany
     {
         return $this->belongsToMany(SchoolClass::class, 'class_learner', 'learner_id', 'school_class_id')
+            ->withPivot(['status', 'enrolled_at'])
             ->withTimestamps();
     }
 

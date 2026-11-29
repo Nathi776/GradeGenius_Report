@@ -87,10 +87,12 @@ class ClassMarksImportTest extends TestCase
     {
         [$teacher, $schoolClass] = $this->classWithTwoLearners();
 
-        $this->actingAs($teacher)->get("/teacher/classes/{$schoolClass->id}/marks-template")
+        $response = $this->actingAs($teacher)->get("/teacher/classes/{$schoolClass->id}/marks-template")
             ->assertOk()
-            ->assertDownload()
-            ->assertSee('first@example.com')
-            ->assertSee('second@example.com');
+            ->assertDownload();
+
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('first@example.com', $content);
+        $this->assertStringContainsString('second@example.com', $content);
     }
 }

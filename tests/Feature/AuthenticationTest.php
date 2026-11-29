@@ -93,6 +93,49 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'unsafe@example.com']);
     }
 
+    public function test_teacher_registration_requires_valid_staff_code(): void
+    {
+        $this->from('/register')->post('/register', [
+            'name' => 'Unverified Educator',
+            'email' => 'unverified.teacher@example.com',
+            'role' => 'teacher',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'unverified.teacher@example.com']);
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Invalid Code Educator',
+            'email' => 'invalid.code@example.com',
+            'role' => 'teacher',
+            'teacher_code' => 'WRONG-CODE-999',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'invalid.code@example.com']);
+    }
+
+    public function test_teacher_registration_succeeds_with_valid_staff_code(): void
+    {
+        Mail::fake();
+
+        $this->post('/register', [
+            'name' => 'Verified Educator',
+            'email' => 'verified.teacher@example.com',
+            'role' => 'teacher',
+            'teacher_code' => config('auth.teacher_registration_code'),
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirectToRoute('verification.notice');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'verified.teacher@example.com',
+            'role' => 'teacher',
+        ]);
+    }
+
     public function test_users_are_redirected_to_their_role_dashboard_after_login(): void
     {
         $user = User::factory()->create([

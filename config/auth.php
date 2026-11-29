@@ -114,4 +114,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Staff / Teacher Registration Code
+    |--------------------------------------------------------------------------
+    |
+    | School staff code required to register as a teacher, protecting minor
+    | student academic records from unauthorized educator account creation.
+    |
+    */
+
+    'teacher_registration_code' => env('TEACHER_REGISTRATION_CODE', 'TEACHER-GG-2026'),
+
 ];

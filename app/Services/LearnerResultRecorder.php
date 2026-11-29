@@ -19,8 +19,14 @@ final class LearnerResultRecorder
     public function record(User $teacher, User $student, SchoolClass $schoolClass, array $data): AssessmentResult
     {
         return DB::transaction(function () use ($teacher, $student, $schoolClass, $data): AssessmentResult {
+            $academicYear = $schoolClass->academic_year ?? (int) date('Y');
+
             $subject = LearnerSubject::query()->firstOrCreate(
-                ['student_id' => $student->id, 'name' => $schoolClass->subject],
+                [
+                    'student_id' => $student->id,
+                    'name' => $schoolClass->subject,
+                    'academic_year' => $academicYear,
+                ],
                 ['target' => $schoolClass->target],
             );
 
@@ -31,6 +37,7 @@ final class LearnerResultRecorder
                 'score' => $data['score'],
                 'attempts' => $data['kind'] === AssessmentResult::KIND_QUIZ ? ($data['attempts'] ?? 1) : null,
                 'term' => $data['term'],
+                'academic_year' => $academicYear,
                 'taken_on' => $data['taken_on'],
             ]);
 
@@ -58,7 +65,10 @@ final class LearnerResultRecorder
     {
         $averages = [];
         foreach (range(1, count(LearnerReportRepository::TERMS)) as $term) {
-            $scores = $subject->assessmentResults()->where('term', $term)->pluck('score');
+            $scores = $subject->assessmentResults()
+                ->where('term', $term)
+                ->where('academic_year', $subject->academic_year)
+                ->pluck('score');
             $averages[] = $scores->isEmpty() ? null : (int) round($scores->avg());
         }
 

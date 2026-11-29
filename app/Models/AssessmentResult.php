@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A recorded quiz or past-paper mark for a learner in a subject.
  */
-#[Fillable(['learner_subject_id', 'recorded_by', 'kind', 'title', 'score', 'attempts', 'term', 'taken_on'])]
+#[Fillable(['learner_subject_id', 'recorded_by', 'kind', 'title', 'score', 'attempts', 'term', 'academic_year', 'taken_on'])]
 class AssessmentResult extends Model
 {
     /** @use HasFactory<AssessmentResultFactory> */
@@ -20,6 +20,15 @@ class AssessmentResult extends Model
     public const KIND_QUIZ = 'quiz';
 
     public const KIND_PAST_PAPER = 'past_paper';
+
+    protected static function booted(): void
+    {
+        static::creating(function (AssessmentResult $result): void {
+            if (empty($result->academic_year)) {
+                $result->academic_year = (int) date('Y');
+            }
+        });
+    }
 
     /**
      * @return array<string, string>
@@ -30,6 +39,7 @@ class AssessmentResult extends Model
             'taken_on' => 'date',
             'score' => 'integer',
             'term' => 'integer',
+            'academic_year' => 'integer',
         ];
     }
 
