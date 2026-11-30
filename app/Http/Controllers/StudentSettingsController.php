@@ -14,8 +14,9 @@ class StudentSettingsController extends Controller
     {
         $guardians = $request->user()->parents()
             ->where('role', 'parent')
-            ->get(['users.name', 'users.email'])
+            ->get(['users.id', 'users.name', 'users.email'])
             ->map(fn ($parent): array => [
+                'id' => $parent->id,
                 'name' => $parent->name,
                 'email' => $parent->email,
                 'verified' => $parent->pivot->status === 'verified',

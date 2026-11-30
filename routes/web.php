@@ -16,6 +16,7 @@ use App\Http\Controllers\Reports\TeacherReportController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentGuardianLinkController;
+use App\Http\Controllers\StudentGuardianUnlinkController;
 use App\Http\Controllers\StudentPlannerController;
 use App\Http\Controllers\StudentPrivacyController;
 use App\Http\Controllers\StudentRecommendationsController;
@@ -85,6 +86,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
             Route::post('/guardians', StudentGuardianLinkController::class)
                 ->middleware('throttle:login')
                 ->name('guardians.store');
+            Route::delete('/guardians/{parent}', StudentGuardianUnlinkController::class)
+                ->whereNumber('parent')
+                ->name('guardians.destroy');
             Route::post('/privacy/activity-sharing', [StudentPrivacyController::class, 'updateActivitySharing'])
                 ->name('privacy.activity-sharing');
             Route::get('/report', StudentReportController::class)

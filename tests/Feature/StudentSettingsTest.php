@@ -63,4 +63,44 @@ class StudentSettingsTest extends TestCase
             ->assertSee('Marks from at least two terms are needed to show a trend')
             ->assertDontSee('<title>Overall, Term 1', false);
     }
+
+    public function test_a_student_can_remove_a_confirmed_or_pending_parent_connection(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $confirmed = User::factory()->create(['role' => 'parent']);
+        $waiting = User::factory()->create(['role' => 'parent']);
+        $student->parents()->attach($confirmed->id, ['status' => 'verified', 'linked_at' => now()]);
+        $student->parents()->attach($waiting->id, ['status' => 'pending', 'linked_at' => now()]);
+
+        $this->actingAs($student)->delete(route('student.guardians.destroy', $confirmed->id))
+            ->assertRedirect(route('student.settings'));
+        $this->actingAs($student)->delete(route('student.guardians.destroy', $waiting->id))
+            ->assertRedirect(route('student.settings'));
+
+        $this->assertDatabaseCount('parent_student_links', 0);
+        $this->assertDatabaseHas('users', ['id' => $confirmed->id]);
+    }
+
+    public function test_a_student_cannot_remove_another_learners_parent_connection(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $other = User::factory()->create(['role' => 'student']);
+        $parent = User::factory()->create(['role' => 'parent']);
+        $other->parents()->attach($parent->id, ['status' => 'verified', 'linked_at' => now()]);
+
+        $this->actingAs($student)->delete(route('student.guardians.destroy', $parent->id))->assertNotFound();
+
+        $this->assertDatabaseHas('parent_student_links', ['student_id' => $other->id, 'parent_id' => $parent->id]);
+    }
+
+    public function test_a_removed_parent_can_no_longer_open_the_learners_report(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $parent = User::factory()->create(['role' => 'parent']);
+        $student->parents()->attach($parent->id, ['status' => 'verified', 'linked_at' => now()]);
+
+        $this->actingAs($student)->delete(route('student.guardians.destroy', $parent->id));
+
+        $this->assertFalse($parent->students()->where('users.id', $student->id)->exists());
+    }
 }

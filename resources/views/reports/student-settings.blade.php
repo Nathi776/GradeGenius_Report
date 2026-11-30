@@ -33,7 +33,14 @@
             @if ($guardians !== [])
                 <ul class="mt-3 space-y-2">
                     @foreach ($guardians as $guardian)
-                        <li class="rounded-xl border border-line bg-card-2 p-3 text-sm text-ink">{{ $guardian['name'] }} · {{ $guardian['email'] }} <span class="ml-1 text-xs text-muted">({{ $guardian['verified'] ? 'confirmed' : 'waiting for parent to confirm' }})</span></li>
+                        <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card-2 p-3 text-sm text-ink">
+                            <span>{{ $guardian['name'] }} · {{ $guardian['email'] }} <span class="ml-1 text-xs text-muted">({{ $guardian['verified'] ? 'confirmed' : 'waiting for parent to confirm' }})</span></span>
+                            <form method="POST" action="{{ route('student.guardians.destroy', $guardian['id']) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="{{ $button }}" aria-label="Remove {{ $guardian['name'] }} as a parent connection">Remove</button>
+                            </form>
+                        </li>
                     @endforeach
                 </ul>
             @endif
