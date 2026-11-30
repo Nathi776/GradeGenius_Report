@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 final class LearnerResultRecorder
 {
     /**
-     * @param  array{kind: string, title: string, score: int, term: int, taken_on: string, attempts?: int|null, topic?: string|null, mastery?: int|null, questions_attempted?: int|null, questions_correct?: int|null}  $data
+     * @param  array{kind: string, title: string, score: int, raw_score?: int|null, max_score?: int|null, term: int, taken_on: string, attempts?: int|null, topic?: string|null, mastery?: int|null, questions_attempted?: int|null, questions_correct?: int|null}  $data
      */
     public function record(User $teacher, User $student, SchoolClass $schoolClass, array $data): AssessmentResult
     {
@@ -38,6 +38,8 @@ final class LearnerResultRecorder
             $attributes = [
                 'recorded_by' => $teacher->id,
                 'score' => $data['score'],
+                'raw_score' => $data['raw_score'] ?? null,
+                'max_score' => $data['max_score'] ?? null,
                 'attempts' => $data['kind'] === AssessmentResult::KIND_QUIZ ? ($data['attempts'] ?? 1) : null,
                 'taken_on' => $data['taken_on'],
             ];

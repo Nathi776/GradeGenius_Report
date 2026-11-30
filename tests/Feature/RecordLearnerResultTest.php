@@ -205,4 +205,38 @@ class RecordLearnerResultTest extends TestCase
 
         $this->assertSame([60, null, 80, null], app(LearnerReportRepository::class)->termAveragesFor($student, 'Mathematics'));
     }
+
+    public function test_a_mark_out_of_a_total_is_stored_as_marked_and_reported_as_a_percentage(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+        $payload = $this->payload(['raw_score' => 18, 'max_score' => 25]);
+        unset($payload['score']);
+
+        $this->actingAs($teacher)->post($url, $payload)->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('assessment_results', ['score' => 72, 'raw_score' => 18, 'max_score' => 25]);
+    }
+
+    public function test_a_mark_cannot_be_more_than_the_total(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+        $payload = $this->payload(['raw_score' => 30, 'max_score' => 25]);
+        unset($payload['score']);
+
+        $this->actingAs($teacher)->post($url, $payload)->assertSessionHasErrors('raw_score');
+
+        $this->assertDatabaseCount('assessment_results', 0);
+    }
+
+    public function test_a_total_is_required_with_a_mark(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+        $payload = $this->payload(['raw_score' => 18]);
+        unset($payload['score']);
+
+        $this->actingAs($teacher)->post($url, $payload)->assertSessionHasErrors('max_score');
+    }
 }

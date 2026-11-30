@@ -49,11 +49,17 @@
                 @error('title') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
             </div>
 
-            <div class="grid gap-5 sm:grid-cols-3">
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <label for="score" class="{{ $label }}">Mark (%)</label>
-                    <input type="number" name="score" id="score" required min="0" max="100" value="{{ old('score') }}" class="{{ $input }}">
+                    <label for="raw_score" class="{{ $label }}">Mark</label>
+                    <input type="number" name="raw_score" id="raw_score" required min="0" value="{{ old('raw_score') }}" class="{{ $input }}">
+                    @error('raw_score') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
                     @error('score') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="max_score" class="{{ $label }}">Out of</label>
+                    <input type="number" name="max_score" id="max_score" required min="1" max="1000" value="{{ old('max_score', 100) }}" class="{{ $input }}">
+                    @error('max_score') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label for="taken_on" class="{{ $label }}">Date</label>

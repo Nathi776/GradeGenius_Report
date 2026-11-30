@@ -122,4 +122,29 @@ class ClassMarksImportTest extends TestCase
 
         $this->assertSame(0, AssessmentResult::count());
     }
+
+    public function test_a_mark_written_as_a_fraction_is_stored_with_its_total(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+
+        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date\n"
+            ."first@example.com,quiz,Algebra Quiz,18/25,3,{$date}\n")
+            ->assertSessionHasNoErrors()
+            ->assertSessionMissing('import_errors');
+
+        $this->assertDatabaseHas('assessment_results', ['score' => 72, 'raw_score' => 18, 'max_score' => 25]);
+    }
+
+    public function test_a_fraction_larger_than_one_is_rejected_with_the_line_number(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+
+        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date\n"
+            ."first@example.com,quiz,Algebra Quiz,30/25,3,{$date}\n")
+            ->assertSessionHas('import_errors');
+
+        $this->assertSame(0, AssessmentResult::count());
+    }
 }

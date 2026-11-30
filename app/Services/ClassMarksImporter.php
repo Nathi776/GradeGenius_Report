@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AssessmentResult;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Support\AssessmentMark;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -59,6 +60,13 @@ final class ClassMarksImporter
                 continue;
             }
 
+            $fraction = AssessmentMark::parseFraction($row['mark']);
+            if ($fraction !== null && ($fraction['max'] < 1 || $fraction['raw'] > $fraction['max'])) {
+                $errors[] = "Line {$line}: the mark {$row['mark']} is not valid. The mark cannot be more than the total, and the total must be at least 1.";
+
+                continue;
+            }
+
             $validator = Validator::make([
                 'kind' => match (strtolower($row['type'])) {
                     'quiz', 'test' => AssessmentResult::KIND_QUIZ,
@@ -66,7 +74,7 @@ final class ClassMarksImporter
                     default => $row['type'],
                 },
                 'title' => $row['title'],
-                'score' => $row['mark'],
+                'score' => $fraction === null ? $row['mark'] : AssessmentMark::percentage($fraction['raw'], $fraction['max']),
                 'term' => $row['term'],
                 'taken_on' => $row['date'],
                 'attempts' => ($row['attempts'] ?? '') === '' ? null : $row['attempts'],
@@ -90,6 +98,10 @@ final class ClassMarksImporter
             }
 
             $data = $validator->validated();
+            if ($fraction !== null) {
+                $data['raw_score'] = $fraction['raw'];
+                $data['max_score'] = $fraction['max'];
+            }
             $identity = $learner->id.'|'.$data['kind'].'|'.$data['term'].'|'.mb_strtolower($data['title']);
             if (isset($seen[$identity])) {
                 $errors[] = "Line {$line}: repeats the mark on line {$seen[$identity]} (same learner, type, term and title).";

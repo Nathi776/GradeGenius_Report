@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AssessmentResult;
 use App\Services\LearnerReportRepository;
 use App\Services\LearnerResultRecorder;
+use App\Support\AssessmentMark;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,9 @@ class LearnerResultController extends Controller
         $validated = $request->validate([
             'kind' => ['required', Rule::in([AssessmentResult::KIND_QUIZ, AssessmentResult::KIND_PAST_PAPER])],
             'title' => ['required', 'string', 'max:255'],
-            'score' => ['required', 'integer', 'between:0,100'],
+            'score' => ['nullable', 'integer', 'between:0,100', 'required_without:raw_score'],
+            'raw_score' => ['nullable', 'integer', 'min:0', 'required_without:score', 'lte:max_score'],
+            'max_score' => ['nullable', 'integer', 'between:1,1000', 'required_with:raw_score'],
             'term' => ['required', 'integer', 'between:1,'.count(LearnerReportRepository::TERMS)],
             'taken_on' => ['required', 'date', 'before_or_equal:today'],
             'attempts' => ['nullable', 'integer', 'between:1,255'],
@@ -47,6 +50,10 @@ class LearnerResultController extends Controller
             'questions_attempted' => ['nullable', 'integer', 'between:0,10000'],
             'questions_correct' => ['nullable', 'integer', 'min:0', 'lte:questions_attempted'],
         ]);
+
+        if (isset($validated['raw_score'], $validated['max_score'])) {
+            $validated['score'] = AssessmentMark::percentage((int) $validated['raw_score'], (int) $validated['max_score']);
+        }
 
         $result = $recorder->record($request->user(), $student, $schoolClass, $validated);
 
