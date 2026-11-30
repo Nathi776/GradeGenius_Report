@@ -48,9 +48,9 @@ class LearnerResultController extends Controller
             'questions_correct' => ['nullable', 'integer', 'min:0', 'lte:questions_attempted'],
         ]);
 
-        $recorder->record($request->user(), $student, $schoolClass, $validated);
+        $result = $recorder->record($request->user(), $student, $schoolClass, $validated);
 
         return redirect()->route('teacher.classes.show', $schoolClass->id)
-            ->with('status', "Recorded {$validated['score']}% for {$student->name} in {$schoolClass->subject}.");
+            ->with('status', ($result->wasRecentlyCreated ? 'Recorded' : 'Updated the existing mark to')." {$validated['score']}% for {$student->name} in {$schoolClass->subject}.");
     }
 }

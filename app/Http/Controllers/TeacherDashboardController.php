@@ -2,53 +2,41 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\LearnerReportRepository;
+use App\Services\TeacherClassDataBuilder;
 use App\Services\TeacherDashboardService;
 use App\Services\TeacherLearnerPresenceService;
-use App\Support\AcademicTermSelection;
 use App\Support\DemoReportData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class TeacherDashboardController extends Controller
 {
+    private const TERMS = ['Term 1', 'Term 2', 'Term 3', 'Term 4'];
+
     public function __invoke(
         Request $request,
         TeacherDashboardService $dashboard,
         TeacherLearnerPresenceService $presence,
-        LearnerReportRepository $marks,
+        TeacherClassDataBuilder $classes,
     ): View {
         $teacher = $request->user();
-        $dbClasses = $teacher->teachingClasses()->with('learners')->get();
+        $teachingClasses = $teacher->teachingClasses()->with('learners')->get();
+        $isSample = false;
 
-        if ($dbClasses->isNotEmpty()) {
+        if ($teachingClasses->isNotEmpty()) {
             $data = [
                 'teacher' => ['name' => $teacher->name],
-                'terms' => ['Term 1', 'Term 2', 'Term 3', 'Term 4'],
-                'classes' => [],
+                'terms' => self::TERMS,
+                'classes' => $teachingClasses->map(fn ($schoolClass): array => $classes->forClass($schoolClass))->all(),
             ];
-            foreach ($dbClasses as $sc) {
-                $learners = [];
-                foreach ($sc->learners as $l) {
-                    $learners[] = [
-                        'id' => (string) $l->id,
-                        'user_id' => $l->id,
-                        'name' => $l->name,
-                        'term_averages' => $marks->termAveragesFor($l, $sc->subject) ?? [],
-                    ];
-                }
-                $data['classes'][] = [
-                    'key' => 'class-'.$sc->id,
-                    'name' => $sc->name,
-                    'subject' => $sc->subject,
-                    'grade' => $sc->grade,
-                    'target' => $sc->target ?? 65,
-                    'learners' => $learners,
-                ];
-            }
-        } else {
+        } elseif (config('reports.demo_fallback')) {
             $data = DemoReportData::classesForTeacher();
+            $isSample = true;
+        } else {
+            $data = ['teacher' => ['name' => $teacher->name], 'terms' => self::TERMS, 'classes' => []];
         }
+
+        $data['teacher']['name'] = $teacher->name;
 
         $learnerUserIds = [];
         foreach ($data['classes'] as $class) {
@@ -59,15 +47,13 @@ class TeacherDashboardController extends Controller
             }
         }
 
-        $termIndex = AcademicTermSelection::fromRequest($request, $data['terms']);
-        $data['teacher']['name'] = $request->user()->name;
-
         return view('reports.teacher-home', [
             'dashboard' => $dashboard->build($data),
             'learnerPresence' => $presence->forUserIds($learnerUserIds),
+            'isSample' => $isSample,
             'terms' => $data['terms'],
-            'selectedTerm' => AcademicTermSelection::value($termIndex),
-            'selectedTermIndex' => $termIndex ?? count($data['terms']) - 1,
+            'selectedTerm' => 'all',
+            'selectedTermIndex' => count($data['terms']) - 1,
             'hideWorkspaceTermSelector' => true,
         ]);
     }

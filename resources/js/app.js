@@ -1,4 +1,3 @@
-import './teacher-dashboard.js';
 
 // Progressive enhancement for the student report. The page is fully readable without this file:
 // every subject, every row and every topic is already in the HTML.

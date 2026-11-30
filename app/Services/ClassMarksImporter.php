@@ -21,7 +21,7 @@ final class ClassMarksImporter
 
     /**
      * @param  resource  $handle
-     * @return array{imported: int, errors: list<string>}
+     * @return array{imported: int, updated: int, errors: list<string>}
      */
     public function import(User $teacher, SchoolClass $schoolClass, $handle): array
     {
@@ -30,12 +30,13 @@ final class ClassMarksImporter
 
         $missing = array_diff(['email', 'type', 'title', 'mark', 'term', 'date'], $columns);
         if ($missing !== []) {
-            return ['imported' => 0, 'errors' => ['The first row must be a header with the columns: '.implode(', ', self::HEADERS).'. Missing: '.implode(', ', $missing).'.']];
+            return ['imported' => 0, 'updated' => 0, 'errors' => ['The first row must be a header with the columns: '.implode(', ', self::HEADERS).'. Missing: '.implode(', ', $missing).'.']];
         }
 
         $learners = $schoolClass->learners()->get()->keyBy(fn (User $learner): string => strtolower($learner->email));
         $rows = [];
         $errors = [];
+        $seen = [];
         $line = 1;
 
         while (($cells = fgetcsv($handle)) !== false) {
@@ -88,7 +89,16 @@ final class ClassMarksImporter
                 continue;
             }
 
-            $rows[] = [$learner, $validator->validated()];
+            $data = $validator->validated();
+            $identity = $learner->id.'|'.$data['kind'].'|'.$data['term'].'|'.mb_strtolower($data['title']);
+            if (isset($seen[$identity])) {
+                $errors[] = "Line {$line}: repeats the mark on line {$seen[$identity]} (same learner, type, term and title).";
+
+                continue;
+            }
+            $seen[$identity] = $line;
+
+            $rows[] = [$learner, $data];
         }
 
         if ($errors === [] && $rows === []) {
@@ -96,15 +106,17 @@ final class ClassMarksImporter
         }
 
         if ($errors !== []) {
-            return ['imported' => 0, 'errors' => $errors];
+            return ['imported' => 0, 'updated' => 0, 'errors' => $errors];
         }
 
-        DB::transaction(function () use ($rows, $teacher, $schoolClass): void {
+        $updated = 0;
+        DB::transaction(function () use ($rows, $teacher, $schoolClass, &$updated): void {
             foreach ($rows as [$learner, $data]) {
-                $this->recorder->record($teacher, $learner, $schoolClass, $data);
+                $result = $this->recorder->record($teacher, $learner, $schoolClass, $data);
+                $updated += $result->wasRecentlyCreated ? 0 : 1;
             }
         });
 
-        return ['imported' => count($rows), 'errors' => []];
+        return ['imported' => count($rows), 'updated' => $updated, 'errors' => []];
     }
 }

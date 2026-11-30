@@ -3,7 +3,6 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../views/reports/teacher-home.blade.php";
-@source "../js/teacher-dashboard.js";
 
 @theme {
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -511,8 +510,6 @@ html { scroll-behavior: smooth; }
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 #171321;
 }
-
-
 
 .gg-button-cyan {
     color: #07191c;
@@ -1264,7 +1261,6 @@ html { scroll-behavior: smooth; }
     background: linear-gradient(90deg, #f23d99 0%, #8ee8f4 100%);
 }
 
-
 .gg-note {
     display: flex;
     gap: .85rem;
@@ -1325,22 +1321,6 @@ html { scroll-behavior: smooth; }
     transform: translate(-1px, -1px);
     box-shadow: 3px 3px 0 var(--gg-line);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* In Light Theme: ensure cards and student reports use dark text cleanly */
 [data-theme="light"] .bg-card,
@@ -1527,136 +1507,6 @@ html { scroll-behavior: smooth; }
         margin-bottom: 1.5rem !important;
     }
 
-}
-
-.teacher-engagement-dashboard {
-    --color-sky: #bae6fd;
-    color: #111111;
-    background-color: #fdfbf7;
-    background-image: radial-gradient(#00000014 1px, transparent 1px);
-    background-size: 20px 20px;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-}
-
-.teacher-engagement-dashboard [class~="text-white"] {
-    color: #ffffff !important;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard {
-    color: #f1f5f9;
-    background-color: #181326;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard .bg-white {
-    background-color: #181326;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard .bg-cream {
-    background-color: #221c35;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard [class~="border-black"] {
-    border-color: #342c4a;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard .text-neutral-500,
-[data-theme="dark"] .teacher-engagement-dashboard .text-neutral-600,
-[data-theme="dark"] .teacher-engagement-dashboard .text-neutral-700 {
-    color: #d0c9dd;
-}
-
-.teacher-engagement-dashboard .brutal-card {
-    border: 2px solid var(--teacher-dashboard-ink, #000000);
-    box-shadow: 4px 4px 0 var(--teacher-dashboard-shadow, #000000);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.teacher-engagement-dashboard .brutal-card-interactive:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--teacher-dashboard-shadow, #000000);
-}
-
-.teacher-engagement-dashboard .brutal-card-interactive:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 var(--teacher-dashboard-shadow, #000000);
-}
-
-.teacher-engagement-dashboard .brutal-btn {
-    border: 2px solid #000000;
-    box-shadow: 3px 3px 0 #000000;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
-}
-
-.teacher-engagement-dashboard .brutal-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 #000000;
-}
-
-.teacher-engagement-dashboard .brutal-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 #000000;
-}
-
-.teacher-engagement-dashboard .striped-progress {
-    background-image: repeating-linear-gradient(
-        45deg,
-        rgba(0, 0, 0, 0.12),
-        rgba(0, 0, 0, 0.12) 8px,
-        transparent 8px,
-        transparent 16px
-    );
-}
-
-.teacher-engagement-dashboard ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.teacher-engagement-dashboard ::-webkit-scrollbar-track {
-    background: #fdfbf7;
-    border-left: 2px solid #000000;
-}
-
-.teacher-engagement-dashboard ::-webkit-scrollbar-thumb {
-    background: #111111;
-    border-radius: 4px;
-}
-
-@media print {
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard * {
-        visibility: hidden;
-    }
-
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportModal,
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportModal * {
-        visibility: visible;
-    }
-
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportModal {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #ffffff !important;
-        padding: 0 !important;
-        overflow: visible !important;
-    }
-
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportCard {
-        max-width: 100% !important;
-        margin: 0 !important;
-        border: 2px solid #000000 !important;
-        box-shadow: none !important;
-    }
-
-    .teacher-engagement-dashboard .no-print {
-        display: none !important;
-    }
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard {
-    --teacher-dashboard-ink: #342c4a;
-    --teacher-dashboard-shadow: rgba(0, 0, 0, 0.55);
 }
 
 .gg-page:has(.gg-portal-dashboard)::after {
@@ -1989,82 +1839,6 @@ html { scroll-behavior: smooth; }
     }
 }
 
-.portal-workspace .teacher-engagement-dashboard {
-    color: var(--portal-ink);
-    background: transparent;
-    background-image: none;
-}
-
-.portal-workspace .teacher-engagement-dashboard > header {
-    border-color: var(--portal-line);
-    background: color-mix(in srgb, var(--portal-surface) 96%, transparent);
-    box-shadow: 0 4px 18px rgba(23, 52, 58, 0.04);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
-
-.portal-workspace .teacher-engagement-dashboard .brutal-card,
-.portal-workspace .teacher-engagement-dashboard .brutal-card-interactive {
-    border: 1px solid var(--portal-line);
-    border-radius: 1rem;
-    background-color: var(--portal-surface);
-    box-shadow: 0 2px 8px rgba(23, 52, 58, 0.05);
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .brutal-btn {
-    border: 1px solid var(--portal-line);
-    border-radius: 0.75rem;
-    box-shadow: none;
-}
-
-.portal-workspace .teacher-engagement-dashboard [class*="shadow-brutal"] {
-    box-shadow: var(--portal-card-shadow);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-black {
-    background-color: var(--portal-accent);
-    color: var(--portal-on-accent);
-}
-
-.portal-workspace .teacher-engagement-dashboard .border-black {
-    border-color: var(--portal-line);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-white,
-.portal-workspace .teacher-engagement-dashboard .bg-cream {
-    background-color: var(--portal-surface);
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-butter,
-.portal-workspace .teacher-engagement-dashboard .bg-mint,
-.portal-workspace .teacher-engagement-dashboard .bg-coral {
-    background-color: var(--portal-accent-soft);
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-sky {
-    background-color: #e5f3f7;
-    color: #19434d;
-}
-
-.portal-workspace .teacher-engagement-dashboard .text-black,
-.portal-workspace .teacher-engagement-dashboard .text-ink {
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .text-neutral-500,
-.portal-workspace .teacher-engagement-dashboard .text-neutral-600,
-.portal-workspace .teacher-engagement-dashboard .text-neutral-700 {
-    color: var(--portal-muted);
-}
-
-[data-theme="dark"] .portal-workspace .teacher-engagement-dashboard .bg-sky {
-    background-color: #244149;
-    color: #d7f0f2;
-}
-
 /* Study planner details (student planner page). Colours come from the workspace theme variables,
    so they follow light and dark mode without separate rules. */
 .gg-page:has(.portal-workspace) .portal-workspace {
@@ -2176,22 +1950,7 @@ html { scroll-behavior: smooth; }
 
     & [data-nav] nav a:hover {
         background: rgba(255, 255, 255, 0.55);
-    }
-
-    & .teacher-engagement-dashboard > header,
-    & .teacher-engagement-dashboard :is(.brutal-card, .brutal-card-interactive) {
-        border-radius: 1.25rem;
-        border-color: var(--portal-glass-edge);
-        background-color: var(--portal-glass);
-        box-shadow: var(--portal-glass-shadow);
-        -webkit-backdrop-filter: blur(18px) saturate(165%);
-        backdrop-filter: blur(18px) saturate(165%);
-    }
-
-    & .teacher-engagement-dashboard :is(.bg-white, .bg-cream) {
-        background-color: var(--portal-glass-soft);
-    }
-}
+    }}
 
 /* No backdrop-filter support, or the visitor asked for less transparency: keep readable solid cards. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

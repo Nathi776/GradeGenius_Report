@@ -45,6 +45,8 @@ class ClassMarksImportController extends Controller
             return back()->with('import_errors', array_slice($result['errors'], 0, 20));
         }
 
-        return back()->with('status', "Imported {$result['imported']} marks into {$schoolClass->name}.");
+        $corrected = $result['updated'] > 0 ? " {$result['updated']} of them corrected a mark that was already recorded." : '';
+
+        return back()->with('status', "Imported {$result['imported']} marks into {$schoolClass->name}.".$corrected);
     }
 }

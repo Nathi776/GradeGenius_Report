@@ -7,6 +7,8 @@
     $card = 'rounded-2xl border border-line bg-card p-5 sm:p-6';
     $link = 'inline-flex items-center gap-2 rounded-lg border border-line bg-card-2 px-3 py-1.5 text-sm font-medium text-ink hover:border-brand/40 transition focus-visible:outline-2 focus-visible:outline-blue';
     $pts = fn ($n) => ($n > 0 ? '+' : ($n < 0 ? '−' : '')).abs($n).' pts';
+    $pct = fn ($n) => $n === null ? '—' : $n.'%';
+    $since = $snap['change'] === null ? 'No earlier term to compare with' : $pts($snap['change']).' since '.$snap['comparison_term'];
     $trendSeries = [['key' => 'overall', 'name' => 'School average', 'color' => '#f23d99', 'points' => $dashboard['trend']['points'], 'area' => true, 'labels' => true]];
 @endphp
 
@@ -20,24 +22,30 @@
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Executive Academic Dashboard</h1>
-                <p class="mt-2 text-muted">School-wide academic performance, NSC matric projections, and departmental intelligence.</p>
+                <p class="mt-2 text-muted">School-wide results recorded for {{ $snap['academic_year'] }}, by term, grade and subject.</p>
             </div>
             <div class="flex items-center gap-2">
-                <span class="shrink-0 whitespace-nowrap rounded-full border border-line px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Demo data</span>
                 <span class="inline-flex items-center gap-2 rounded-full border border-line bg-card-2 px-3 py-1 text-sm text-ink">
                     <span class="text-muted">Total Learners</span>
                     <strong class="font-semibold text-ink">{{ number_format($snap['total_learners']) }}</strong>
+                    <span class="text-muted">· {{ number_format($snap['learners_with_marks']) }} with marks</span>
                 </span>
             </div>
         </header>
-        <p class="rounded-xl border border-line bg-card-2 p-3 text-sm text-muted">The school-average trend is available by term. Cohort, pass-rate, achievement-level, and department figures are the latest available sample and are not broken down by term.</p>
+        <p class="rounded-xl border border-line bg-card-2 p-3 text-sm text-muted">
+            @if ($dashboard['has_data'])
+                Figures are averages of recorded subject marks for {{ $snap['selected_term'] === 'All Terms' ? 'each learner’s latest recorded term' : $snap['selected_term'] }}. A term with no marks shows “—”, never 0%. “At or above {{ $snap['pass_line'] }}%” is a measuring line, not a confirmed pass rule.
+            @else
+                No results have been recorded for {{ $snap['academic_year'] }} {{ $snap['all_terms_selected'] ? 'yet' : 'in '.$snap['selected_term'] }}. Figures appear here once teachers record marks.
+            @endif
+        </p>
 
         {{-- 1. High-Level School KPIs --}}
         <section aria-label="Executive snapshot" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <x-stat-tile label="School Average" :value="$snap['school_average'].'%'" :sub="$pts($snap['change']).' since '.$snap['first_term']" :tone="$snap['change'] >= 0 ? 'good' : 'low'" />
-            <x-stat-tile label="Projected Pass Rate" :value="$snap['pass_rate'].'%'" sub="Curriculum benchmark: 90%" tone="good" />
-            <x-stat-tile label="Bachelor Pass Rate" :value="$snap['bachelor_pass_rate'].'%'" sub="University exemption track" tone="sky" />
-            <x-stat-tile label="Intervention Focus" :value="$snap['at_risk_count']" sub="Learners flagged for review" tone="peach" />
+            <x-stat-tile label="School Average" :value="$pct($snap['school_average'])" :sub="$since" :tone="$snap['change'] === null ? 'default' : ($snap['change'] >= 0 ? 'good' : 'low')" />
+            <x-stat-tile :label="'Marks at or above '.$snap['pass_line'].'%'" :value="$pct($snap['at_or_above_line'])" sub="Share of recorded subject marks" tone="sky" />
+            <x-stat-tile label="Learners with marks" :value="number_format($snap['learners_with_marks'])" :sub="'of '.number_format($snap['total_learners']).' registered learners'" />
+            <x-stat-tile label="Review Focus" :value="$snap['at_risk_count']" sub="Learners meeting the review criteria" tone="peach" />
         </section>
 
         <div class="grid gap-5 lg:grid-cols-12">
@@ -49,9 +57,9 @@
                             @include('partials.icon', ['name' => 'trending-up', 'size' => 20])
                             School-wide Academic Trajectory
                         </h2>
-                        <p class="mt-1 text-sm text-muted">Composite term average across all enrolled learners and grades.</p>
+                        <p class="mt-1 text-sm text-muted">Average of recorded subject marks in each term. Terms with no marks are left blank.</p>
                     </div>
-                    <span class="rounded-full border border-line bg-card-2 px-2.5 py-1 text-xs font-semibold text-good">{{ $pts($snap['change']) }} since {{ $snap['first_term'] }}</span>
+                    <span class="rounded-full border border-line bg-card-2 px-2.5 py-1 text-xs font-semibold text-muted">{{ $since }}</span>
                 </div>
                 <div class="mt-4">
                     <x-line-chart :series="$trendSeries" :labels="$dashboard['trend']['labels']" id="admin-school-trend" :height="220" />
@@ -64,7 +72,7 @@
                     @include('partials.icon', ['name' => 'bar-chart', 'size' => 20])
                     CAPS Achievement Distribution
                 </h2>
-                <p class="mt-1 text-sm text-muted">Breakdown by National Department of Basic Education achievement scale.</p>
+                <p class="mt-1 text-sm text-muted">Recorded subject marks grouped on the 7-point achievement scale (marks, not learners).</p>
                 <ul class="mt-4 space-y-2.5">
                     @foreach ($dashboard['levels'] as $lvl)
                         <li>
@@ -88,7 +96,7 @@
                             @include('partials.icon', ['name' => 'users', 'size' => 20])
                             Cohort Performance by Grade
                         </h2>
-                        <p class="mt-1 text-sm text-muted">Comparative academic standing and matric readiness indicators.</p>
+                        <p class="mt-1 text-sm text-muted">Average, share of marks at or above {{ $snap['pass_line'] }}% and learners meeting the review criteria, by grade.</p>
                     </div>
                 </div>
 
@@ -98,24 +106,26 @@
                             <tr class="border-b border-line text-xs uppercase tracking-wider text-muted">
                                 <th class="pb-3 font-semibold">Cohort</th>
                                 <th class="pb-3 font-semibold">Learners</th>
-                                <th class="pb-3 font-semibold">Term Average</th>
-                                <th class="pb-3 font-semibold">Target</th>
-                                <th class="pb-3 font-semibold">Pass Rate</th>
-                                <th class="pb-3 font-semibold">Bachelor %</th>
+                                <th class="pb-3 font-semibold">With marks</th>
+                                <th class="pb-3 font-semibold">Average</th>
+                                <th class="pb-3 font-semibold">Class target</th>
+                                <th class="pb-3 font-semibold">≥ {{ $snap['pass_line'] }}%</th>
                                 <th class="pb-3 font-semibold text-right">Review Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line/70">
-                            @foreach ($dashboard['cohorts'] as $c)
+                            @forelse ($dashboard['cohorts'] as $c)
                                 <tr class="hover:bg-card-2/50 transition">
                                     <td class="py-3 font-medium text-ink">{{ $c['grade'] }}</td>
                                     <td class="py-3 tabular-nums text-muted">{{ $c['learners'] }}</td>
-                                    <td class="py-3 font-semibold tabular-nums text-ink">{{ $c['average'] }}%</td>
-                                    <td class="py-3 tabular-nums text-muted">{{ $c['target'] }}%</td>
-                                    <td class="py-3 tabular-nums font-medium text-good">{{ $c['pass_rate'] }}%</td>
-                                    <td class="py-3 tabular-nums text-sky font-medium">{{ $c['bachelor_rate'] }}%</td>
+                                    <td class="py-3 tabular-nums text-muted">{{ $c['with_marks'] }}</td>
+                                    <td class="py-3 font-semibold tabular-nums text-ink">{{ $pct($c['average']) }}</td>
+                                    <td class="py-3 tabular-nums text-muted">{{ $pct($c['target']) }}</td>
+                                    <td class="py-3 tabular-nums font-medium text-ink">{{ $pct($c['at_or_above_line']) }}</td>
                                     <td class="py-3 text-right">
-                                        @if ($c['attention'] > 0)
+                                        @if ($c['average'] === null)
+                                            <span class="text-xs text-muted">No marks yet</span>
+                                        @elseif ($c['attention'] > 0)
                                             <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-card-2 px-2.5 py-0.5 text-xs font-semibold text-warn">
                                                 {{ $c['attention'] }} to review
                                             </span>
@@ -126,60 +136,44 @@
                                         @endif
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr><td colspan="7" class="py-6 text-center text-muted">No grades to show yet.</td></tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            {{-- 5. Academic Departments Standing --}}
-            <section id="departments-heading" aria-labelledby="departments-title" class="{{ $card }} lg:col-span-7">
-                <h2 id="departments-title" class="flex items-center gap-2 text-lg font-normal text-ink">
+            {{-- 5. Subject benchmarks --}}
+            <section id="subjects-heading" aria-labelledby="subjects-title" class="{{ $card }} lg:col-span-12">
+                <h2 id="subjects-title" class="flex items-center gap-2 text-lg font-normal text-ink">
                     @include('partials.icon', ['name' => 'book-open', 'size' => 20])
-                    Departmental Benchmarks
+                    Subject Benchmarks
                 </h2>
-                <p class="mt-1 text-sm text-muted">Subject-level pass rates and performance relative to departmental targets.</p>
+                <p class="mt-1 text-sm text-muted">Average of recorded marks per subject, compared with the class targets teachers have set.</p>
 
-                <div class="mt-4 space-y-4">
-                    @foreach ($dashboard['departments'] as $dept)
+                <div class="mt-4 grid gap-4 md:grid-cols-2">
+                    @forelse ($dashboard['subjects'] as $subject)
                         <div class="rounded-xl border border-line bg-card-2 p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <p class="font-medium text-ink">{{ $dept['name'] }}</p>
-                                    <p class="text-xs text-muted">Lead: {{ $dept['head'] }} · Pass Rate {{ $dept['pass_rate'] }}%</p>
+                                    <p class="font-medium text-ink">{{ $subject['name'] }}</p>
+                                    <p class="text-xs text-muted">{{ $subject['learners'] }} {{ $subject['learners'] === 1 ? 'learner' : 'learners' }} · {{ $pct($subject['at_or_above_line']) }} of marks at or above {{ $snap['pass_line'] }}%</p>
                                 </div>
                                 <div class="text-right">
-                                    <span class="text-lg font-semibold tabular-nums text-ink">{{ $dept['average'] }}%</span>
-                                    <span class="text-xs block text-muted">Goal {{ $dept['target'] }}% ({{ $pts($dept['change']) }})</span>
+                                    <span class="text-lg font-semibold tabular-nums text-ink">{{ $pct($subject['average']) }}</span>
+                                    <span class="block text-xs text-muted">
+                                        {{ $subject['target'] === null ? 'No class target set' : 'Target '.$subject['target'].'%' }}{{ $subject['change'] === null ? '' : ' ('.$pts($subject['change']).')' }}
+                                    </span>
                                 </div>
                             </div>
                             <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-line" role="presentation">
-                                <div class="h-full rounded-full {{ $bg[$dept['tone']] }}" style="width: {{ $dept['average'] }}%"></div>
+                                <div class="h-full rounded-full {{ $bg[$subject['tone']] }}" style="width: {{ $subject['average'] ?? 0 }}%"></div>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            </section>
-
-            {{-- 6. Strategic Interventions & Actions --}}
-            <section id="interventions-heading" aria-labelledby="interventions-title" class="{{ $card }} lg:col-span-5">
-                <h2 id="interventions-title" class="flex items-center gap-2 text-lg font-normal text-ink">
-                    @include('partials.icon', ['name' => 'target', 'size' => 20])
-                    Targeted Academic Interventions
-                </h2>
-                <p class="mt-1 text-sm text-muted">Remedial actions deployed to safeguard matric pass rates.</p>
-
-                <div class="mt-4 space-y-3">
-                    @foreach ($dashboard['interventions'] as $item)
-                        <div class="rounded-xl border border-line bg-card-2 p-4">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="font-semibold text-ink text-sm">{{ $item['title'] }}</p>
-                                <span class="rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">{{ $item['status'] }}</span>
-                            </div>
-                            <p class="mt-1 text-xs text-muted">{{ $item['cohort'] }}</p>
-                            <p class="mt-2 text-xs text-ink-sub">{{ $item['impact'] }}</p>
-                        </div>
-                    @endforeach
+                    @empty
+                        <p class="text-sm text-muted md:col-span-2">No subject marks recorded yet.</p>
+                    @endforelse
                 </div>
             </section>
         </div>

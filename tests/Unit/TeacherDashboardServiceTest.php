@@ -49,7 +49,7 @@ class TeacherDashboardServiceTest extends TestCase
         foreach ($dashboard['review'] as $learner) {
             $this->assertNotEmpty($learner['reasons']);
             $meetsRule = $learner['average'] < TeacherDashboardService::RISK_BELOW
-                || str_contains(implode(' ', $learner['reasons']), 'since last term');
+                || str_contains(implode(' ', $learner['reasons']), 'since the previous recorded term');
             $this->assertTrue($meetsRule);
         }
     }
@@ -92,5 +92,77 @@ class TeacherDashboardServiceTest extends TestCase
         $this->assertSame(0, $dashboard['snapshot']['students']);
         $this->assertSame([], $dashboard['classes']);
         $this->assertSame([], $dashboard['review']);
+    }
+
+    public function test_a_class_with_learners_but_no_marks_has_no_average_rather_than_zero(): void
+    {
+        $dashboard = $this->build([
+            'teacher' => ['name' => 'T'],
+            'terms' => ['Term 1', 'Term 2', 'Term 3', 'Term 4'],
+            'classes' => [[
+                'key' => 'class-1', 'name' => '10A', 'subject' => 'Mathematics', 'grade' => 10, 'target' => 65,
+                'learners' => [
+                    ['id' => '1', 'name' => 'A', 'term_averages' => [null, null, null, null]],
+                    ['id' => '2', 'name' => 'B', 'term_averages' => []],
+                ],
+            ]],
+        ]);
+
+        $this->assertNull($dashboard['classes'][0]['average']);
+        $this->assertSame(2, $dashboard['classes'][0]['learner_count']);
+        $this->assertSame(0, $dashboard['classes'][0]['attention']);
+        $this->assertNull($dashboard['snapshot']['average']);
+        $this->assertSame([null, null, null, null], $dashboard['trend']['points']);
+    }
+
+    public function test_a_mark_in_term_three_is_never_counted_as_term_two(): void
+    {
+        $dashboard = $this->build([
+            'teacher' => ['name' => 'T'],
+            'terms' => ['Term 1', 'Term 2', 'Term 3', 'Term 4'],
+            'classes' => [[
+                'key' => 'class-1', 'name' => '10A', 'subject' => 'Mathematics', 'grade' => 10, 'target' => 65,
+                'learners' => [['id' => '1', 'name' => 'A', 'term_averages' => [60, null, 80, null]]],
+            ]],
+        ]);
+
+        $this->assertSame([60, null, 80, null], $dashboard['trend']['points']);
+    }
+
+    public function test_the_class_report_keeps_each_mark_in_its_own_term_and_leaves_gaps_empty(): void
+    {
+        $terms = ['Term 1', 'Term 2', 'Term 3', 'Term 4'];
+        $report = (new TeacherDashboardService)->classReport([
+            'id' => 1, 'name' => '10A', 'subject' => 'Mathematics', 'grade' => 10, 'target' => 70,
+            'learners' => [
+                ['id' => '2', 'name' => 'Zinzi', 'term_averages' => []],
+                ['id' => '1', 'name' => 'Amy', 'term_averages' => [60, null, 80, null]],
+                ['id' => '3', 'name' => 'Ben', 'term_averages' => [null, null, null, 40]],
+            ],
+        ], $terms);
+
+        $this->assertSame(['Amy', 'Ben', 'Zinzi'], array_column($report['rows'], 'name'));
+        $this->assertSame([60, null, 80, null], $report['rows'][0]['terms']);
+        $this->assertSame(20, $report['rows'][0]['change']);
+        $this->assertNull($report['rows'][1]['change']);
+        $this->assertFalse($report['rows'][2]['has_marks']);
+        $this->assertSame([60, null, 80, 40], $report['trend']['points']);
+        $this->assertSame(3, $report['summary']['learners']);
+        $this->assertSame(2, $report['summary']['with_marks']);
+        $this->assertSame(1, $report['summary']['without_marks']);
+        $this->assertSame(60, $report['summary']['average']);
+        $this->assertSame(1, $report['summary']['review']);
+    }
+
+    public function test_a_class_report_with_no_marks_has_no_average(): void
+    {
+        $report = (new TeacherDashboardService)->classReport([
+            'id' => 1, 'name' => '10A', 'subject' => 'Mathematics', 'grade' => 10, 'target' => 70,
+            'learners' => [['id' => '1', 'name' => 'Amy', 'term_averages' => []]],
+        ], ['Term 1', 'Term 2', 'Term 3', 'Term 4']);
+
+        $this->assertNull($report['summary']['average']);
+        $this->assertSame('none', $report['summary']['tone']);
+        $this->assertSame([null, null, null, null], $report['trend']['points']);
     }
 }

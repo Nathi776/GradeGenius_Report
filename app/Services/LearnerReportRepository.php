@@ -51,9 +51,10 @@ final class LearnerReportRepository
     }
 
     /**
-     * The marks actually recorded for one subject, in term order (terms without a mark are left out), or null when none.
+     * The marks recorded for one subject as one slot per term (Term 1 first). A term with no marks is null and stays in
+     * its own slot, so a mark is never read as belonging to a different term. Null when nothing is recorded at all.
      *
-     * @return list<int>|null
+     * @return list<int|null>|null
      */
     public function termAveragesFor(User $student, string $subjectName, ?int $year = null): ?array
     {
@@ -64,7 +65,36 @@ final class LearnerReportRepository
 
         $subject = $query->latest('academic_year')->first();
 
-        return $subject !== null && $this->hasAnyAverage($subject) ? array_values(array_filter($this->recordedAverages($subject), fn (?int $mark): bool => $mark !== null)) : null;
+        return $subject !== null && $this->hasAnyAverage($subject) ? $this->recordedAverages($subject) : null;
+    }
+
+    /**
+     * Term marks for several learners in one subject and year, in a single query. Each learner with recorded marks maps
+     * to one slot per term (null where a term has no marks); learners with nothing recorded are left out.
+     *
+     * @param  list<int>  $studentIds
+     * @return array<int, list<int|null>>
+     */
+    public function termAveragesForLearners(array $studentIds, string $subjectName, int $year): array
+    {
+        if ($studentIds === []) {
+            return [];
+        }
+
+        $averages = [];
+        $subjects = LearnerSubject::query()
+            ->whereIn('student_id', $studentIds)
+            ->where('academic_year', $year)
+            ->whereRaw('lower(name) = ?', [mb_strtolower($subjectName)])
+            ->get();
+
+        foreach ($subjects as $subject) {
+            if ($this->hasAnyAverage($subject)) {
+                $averages[$subject->student_id] = $this->recordedAverages($subject);
+            }
+        }
+
+        return $averages;
     }
 
     private function gradeFor(User $student, ?int $year = null): int

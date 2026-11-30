@@ -95,4 +95,31 @@ class ClassMarksImportTest extends TestCase
         $this->assertStringContainsString('first@example.com', $content);
         $this->assertStringContainsString('second@example.com', $content);
     }
+
+    public function test_uploading_a_corrected_file_updates_existing_marks_and_does_not_duplicate_them(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+        $header = "email,type,title,mark,term,date\n";
+
+        $this->upload($teacher, $schoolClass, $header."first@example.com,quiz,Algebra Quiz,50,3,{$date}\n");
+        $this->upload($teacher, $schoolClass, $header."first@example.com,quiz,Algebra Quiz,75,3,{$date}\nsecond@example.com,quiz,Algebra Quiz,60,3,{$date}\n")
+            ->assertSessionHas('status', fn (string $status): bool => str_contains($status, 'Imported 2 marks') && str_contains($status, '1 of them corrected'));
+
+        $this->assertSame(2, AssessmentResult::count());
+        $this->assertSame(75, AssessmentResult::whereHas('learnerSubject.student', fn ($q) => $q->where('email', 'first@example.com'))->value('score'));
+    }
+
+    public function test_a_file_that_repeats_the_same_mark_is_rejected(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+
+        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date\n"
+            ."first@example.com,quiz,Algebra Quiz,50,3,{$date}\n"
+            ."first@example.com,quiz,algebra quiz,60,3,{$date}\n")
+            ->assertSessionHas('import_errors', fn (array $errors): bool => str_contains($errors[0], 'repeats the mark on line 2'));
+
+        $this->assertSame(0, AssessmentResult::count());
+    }
 }

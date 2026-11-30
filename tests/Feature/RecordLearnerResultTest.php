@@ -170,4 +170,39 @@ class RecordLearnerResultTest extends TestCase
         $this->assertSame([50, null, null, null], $math2025['term_averages']);
         $this->assertSame([90, null, null, null], $math2026['term_averages']);
     }
+
+    public function test_recording_the_same_assessment_again_corrects_the_mark_instead_of_adding_a_second(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['score' => 40]))
+            ->assertSessionHasNoErrors();
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['score' => 70, 'title' => '  algebra quiz ']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', fn (string $status): bool => str_starts_with($status, 'Updated the existing mark'));
+
+        $this->assertSame(1, AssessmentResult::count());
+        $this->assertSame(70, AssessmentResult::first()->score);
+        $this->assertSame([null, null, 70, null], LearnerSubject::first()->term_averages);
+    }
+
+    public function test_the_same_title_in_a_different_term_is_a_different_assessment(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['term' => 2]));
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['term' => 3]));
+
+        $this->assertSame(2, AssessmentResult::count());
+    }
+
+    public function test_term_averages_keep_each_mark_in_its_own_term_slot_when_a_term_has_no_marks(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['term' => 1, 'score' => 60, 'title' => 'T1 Quiz']));
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['term' => 3, 'score' => 80, 'title' => 'T3 Quiz']));
+
+        $this->assertSame([60, null, 80, null], app(LearnerReportRepository::class)->termAveragesFor($student, 'Mathematics'));
+    }
 }

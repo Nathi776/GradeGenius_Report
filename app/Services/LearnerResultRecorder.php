@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Records one quiz or past-paper mark for a learner and keeps the subject's term averages in step.
+ *
+ * A mark is identified by learner, subject, academic year, term, kind and title (ignoring case). Recording the same
+ * assessment again corrects that mark instead of adding a second one, so a re-uploaded file or a re-entered mark
+ * cannot count twice in an average. The returned result says which happened (wasRecentlyCreated).
  */
 final class LearnerResultRecorder
 {
@@ -30,16 +34,31 @@ final class LearnerResultRecorder
                 ['target' => $schoolClass->target],
             );
 
-            $result = $subject->assessmentResults()->create([
+            $title = trim($data['title']);
+            $attributes = [
                 'recorded_by' => $teacher->id,
-                'kind' => $data['kind'],
-                'title' => $data['title'],
                 'score' => $data['score'],
                 'attempts' => $data['kind'] === AssessmentResult::KIND_QUIZ ? ($data['attempts'] ?? 1) : null,
-                'term' => $data['term'],
-                'academic_year' => $academicYear,
                 'taken_on' => $data['taken_on'],
-            ]);
+            ];
+
+            $result = $subject->assessmentResults()
+                ->where('academic_year', $academicYear)
+                ->where('term', $data['term'])
+                ->where('kind', $data['kind'])
+                ->whereRaw('lower(title) = ?', [mb_strtolower($title)])
+                ->first();
+
+            if ($result === null) {
+                $result = $subject->assessmentResults()->create($attributes + [
+                    'kind' => $data['kind'],
+                    'title' => $title,
+                    'term' => $data['term'],
+                    'academic_year' => $academicYear,
+                ]);
+            } else {
+                $result->update($attributes);
+            }
 
             if (! empty($data['topic']) && isset($data['mastery'])) {
                 $subject->topicMasteries()->updateOrCreate(['topic' => $data['topic']], ['mastery' => $data['mastery']]);
