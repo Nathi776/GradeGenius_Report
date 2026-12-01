@@ -21,6 +21,10 @@ RUN composer dump-autoload --optimize --no-dev --no-interaction \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chmod -R ug+rwx storage bootstrap/cache
 
+# The packaged binary carries a file capability (bind to low ports) that Render's containers refuse to run.
+# A plain copy drops it; we listen on a high port, so it is not needed.
+RUN cp /usr/local/bin/frankenphp /usr/local/bin/frankenphp-run && chmod 755 /usr/local/bin/frankenphp-run
+
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY docker/start.sh /usr/local/bin/start-app
 RUN chmod +x /usr/local/bin/start-app
