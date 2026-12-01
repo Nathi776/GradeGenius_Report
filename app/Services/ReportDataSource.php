@@ -22,6 +22,8 @@ final class ReportDataSource
         $raw = $this->repository->forStudent($student);
 
         if ($raw !== null) {
+            $raw['is_sample'] = false;
+
             return $raw;
         }
 
@@ -31,6 +33,7 @@ final class ReportDataSource
 
         $demo = DemoReportData::forStudent();
         $demo['student']['name'] = $student->name;
+        $demo['is_sample'] = true;
 
         return $demo;
     }

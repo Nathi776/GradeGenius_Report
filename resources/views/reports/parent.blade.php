@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => $report['first_name'] . "'s progress"])
+@extends('layouts.parent', ['title' => $report['first_name'] . "'s progress", 'active' => 'progress', 'academicYear' => $report['student']['academic_year'] ?? null, 'isSample' => $report['is_sample'] ?? false])
 
 @php
     $o = $report['overall'];
@@ -10,11 +10,10 @@
     $changeClass = fn ($n) => $n > 0 ? 'text-good' : ($n < 0 ? 'text-bad' : 'text-muted');
 @endphp
 
-@section('content')
-    @include('partials.report-header')
+@section('parent-content')
 
     <div class="mx-auto w-full max-w-4xl px-4 pb-12 pt-6">
-        @include('partials.print-header', ['title' => 'Parent Progress Report', 'student' => $report['student'], 'term' => $report['selected_term']])
+        @include('partials.print-header', ['title' => 'Parent Progress Report', 'student' => $report['student'], 'term' => $report['selected_term'], 'academicYear' => $report['student']['academic_year'] ?? null, 'isSample' => $report['is_sample'] ?? false])
 
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -22,7 +21,7 @@
                     <a href="{{ route('parent.home', ['child' => $activeChild, 'term' => $selectedTerm]) }}" class="no-print mb-3 inline-block text-sm text-sky underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-blue">← Back to parent dashboard</a>
                 @endif
                 <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">{{ $report['student']['name'] }}'s progress</h1>
-                <p class="mt-2 text-muted">Grade {{ $report['student']['grade'] }} · {{ $o['current_term'] }} Report Card</p>
+                <p class="mt-2 text-muted">{{ isset($report['student']['grade']) ? 'Grade '.$report['student']['grade'] : 'Grade not recorded' }} · {{ $o['current_term'] }} Report</p>
             </div>
             <div class="no-print flex items-center gap-2">
                 <button type="button" onclick="window.print()"
@@ -36,12 +35,15 @@
                 <nav aria-label="Choose a child" class="mt-4 flex flex-wrap gap-2">
                     @foreach ($children as $key => $name)
                         <a href="{{ route('parent.report', ['child' => $key, 'term' => $selectedTerm]) }}" @if ($key === $activeChild) aria-current="page" @endif
-                            class="rounded-full border border-line bg-card-2 px-4 py-1.5 text-sm text-muted hover:text-white aria-[current=page]:border-white/60 aria-[current=page]:text-white focus-visible:outline-2 focus-visible:outline-blue">{{ $name }}</a>
+                            class="rounded-full border border-line bg-card-2 px-4 py-1.5 text-sm text-muted hover:text-ink aria-[current=page]:border-brand/50 aria-[current=page]:text-ink focus-visible:outline-2 focus-visible:outline-blue">{{ $name }}</a>
                     @endforeach
                 </nav>
             @endif
         </header>
         <p class="no-print mt-4 rounded-xl border border-line bg-card-2 p-3 text-sm text-muted">The term selector updates marks and averages. Assessment activity and topic mastery are not available by term in this sample; the progress chart continues to show every term.</p>
+        @if (collect($report['subjects'])->contains(fn (array $subject): bool => ! $subject['questions']['complete']))
+            <p class="mt-3 rounded-xl border border-warn/50 bg-warn/10 p-3 text-sm text-ink" role="status">Some earlier assessment question counts were not retained per assessment, so these historical totals cannot be fully reconciled.</p>
+        @endif
 
         {{-- 1. The answer first: one sentence, one suggested step --}}
         <section aria-labelledby="summary-heading" class="mt-6 {{ $card }}">
@@ -79,7 +81,7 @@
                                 Goal {{ $s['target'] }}% · {{ $s['target_status']['detail'] }}@if ($s['change'] > 0), <span class="text-good">up {{ $s['change'] }} pts since {{ $o['first_term'] }}</span>@endif
                             </p>
                             @if ($s['weakest'])
-                                <p class="mt-1 text-sm text-muted">Weakest topic: <span class="text-slate-200">{{ $s['weakest']['name'] }}</span> ({{ $s['weakest']['mastery'] }}%)</p>
+                                <p class="mt-1 text-sm text-muted">Weakest topic: <span class="text-ink">{{ $s['weakest']['name'] }}</span> ({{ $s['weakest']['mastery'] }}%)</p>
                             @endif
                             <a href="#subject-{{ $s['key'] }}" class="mt-1 inline-block text-sm text-sky underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-blue">See details</a>
                         </li>
@@ -233,10 +235,10 @@
                     <tbody>
                         @foreach ($report['recent'] as $r)
                             <tr class="border-b border-line/70">
-                                <td class="py-3 pr-4 text-white">{{ $r['title'] }} <span class="ml-1 rounded-full px-2 py-0.5 text-xs {{ $r['type'] === 'quiz' ? 'bg-blue/15 text-sky' : 'bg-brand/15 text-brand' }}">{{ $r['type_label'] }}</span></td>
-                                <td class="py-3 pr-4 text-slate-200">{{ $r['subject'] }}</td>
+                                <td class="py-3 pr-4 text-ink">{{ $r['title'] }} <span class="ml-1 rounded-full px-2 py-0.5 text-xs {{ $r['type'] === 'quiz' ? 'bg-blue/15 text-sky' : 'bg-brand/15 text-brand' }}">{{ $r['type_label'] }}</span></td>
+                                <td class="py-3 pr-4 text-ink">{{ $r['subject'] }}</td>
                                 <td class="py-3 pr-4 font-semibold tabular-nums {{ $text[$r['tone']] }}">{{ $r['score'] }}%</td>
-                                <td class="py-3 text-slate-200">{{ $r['date_label'] }}</td>
+                                <td class="py-3 text-ink">{{ $r['date_label'] }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -246,13 +248,13 @@
         </section>
 
         <details class="mt-6 rounded-2xl border border-line bg-card p-5 text-sm text-muted">
-            <summary class="cursor-pointer text-slate-200">How these numbers are calculated</summary>
+            <summary class="cursor-pointer text-ink">How these numbers are calculated</summary>
             <ul class="mt-3 list-disc space-y-1 pl-5">
-                <li><strong class="text-slate-200">Subject mark:</strong> the learner's average for that subject in the latest term.</li>
-                <li><strong class="text-slate-200">Current average:</strong> the mean of all subject marks, the same number the learner sees.</li>
-                <li><strong class="text-slate-200">Level:</strong> the 1 to 7 achievement scale used on school reports (7 is 80% or more).</li>
-                <li><strong class="text-slate-200">Goal:</strong> the target set for each subject. "Needs support" means below that goal.</li>
-                <li><strong class="text-slate-200">Topic percentages:</strong> how well the learner is doing on questions from that topic.</li>
+                <li><strong class="text-ink">Subject mark:</strong> the learner's average for that subject in the latest term.</li>
+                <li><strong class="text-ink">Current average:</strong> the mean of all subject marks, the same number the learner sees.</li>
+                <li><strong class="text-ink">Level:</strong> the 1 to 7 achievement scale used on school reports (7 is 80% or more).</li>
+                <li><strong class="text-ink">Goal:</strong> the target set for each subject. "Needs support" means below that goal.</li>
+                <li><strong class="text-ink">Topic percentages:</strong> how well the learner is doing on questions from that topic.</li>
             </ul>
         </details>
     </div>

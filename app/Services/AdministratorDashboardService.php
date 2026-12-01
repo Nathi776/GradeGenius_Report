@@ -40,11 +40,15 @@ final class AdministratorDashboardService
      */
     public function build(?int $selectedTermIndex = null): array
     {
-        $year = (int) (LearnerSubject::query()->max('academic_year') ?? now()->year);
+        $subjects = LearnerSubject::query()
+            ->orderByDesc('academic_year')
+            ->get(['student_id', 'name', 'academic_year', 'term_averages']);
+        $latestRecordedSubject = $subjects->first(fn (LearnerSubject $subject): bool => $this->hasRecordedMarks($subject));
+        $year = $latestRecordedSubject?->academic_year;
 
-        $rows = LearnerSubject::query()
+        $rows = $year === null ? [] : $subjects
             ->where('academic_year', $year)
-            ->get(['student_id', 'name', 'term_averages'])
+            ->filter(fn (LearnerSubject $subject): bool => $this->hasRecordedMarks($subject))
             ->map(fn (LearnerSubject $subject): array => [
                 'learner' => $subject->student_id,
                 'subject' => $subject->name,
@@ -52,7 +56,7 @@ final class AdministratorDashboardService
             ])
             ->all();
 
-        $gradeByLearner = DB::table('class_learner')
+        $gradeByLearner = $year === null ? [] : DB::table('class_learner')
             ->join('school_classes', 'school_classes.id', '=', 'class_learner.school_class_id')
             ->where('school_classes.academic_year', $year)
             ->groupBy('class_learner.learner_id')
@@ -61,7 +65,7 @@ final class AdministratorDashboardService
             ->map(fn ($grade): int => (int) $grade)
             ->all();
 
-        $classTargets = SchoolClass::query()
+        $classTargets = $year === null ? [] : SchoolClass::query()
             ->where('academic_year', $year)
             ->get(['grade', 'subject', 'target'])
             ->map(fn (SchoolClass $schoolClass): array => [
@@ -82,7 +86,7 @@ final class AdministratorDashboardService
      * @param  list<array{grade: int, subject: string, target: int|null}>  $classTargets
      * @return array<string, mixed>
      */
-    public function summarise(int $year, int $totalLearners, array $rows, array $gradeByLearner, array $classTargets, ?int $selectedTermIndex): array
+    public function summarise(?int $year, int $totalLearners, array $rows, array $gradeByLearner, array $classTargets, ?int $selectedTermIndex): array
     {
         $terms = self::TERMS;
         if ($selectedTermIndex !== null && ! array_key_exists($selectedTermIndex, $terms)) {
@@ -264,6 +268,11 @@ final class AdministratorDashboardService
         $stored = array_values($stored ?? []);
 
         return array_map(fn (int $i): ?int => isset($stored[$i]) ? (int) $stored[$i] : null, array_keys(self::TERMS));
+    }
+
+    private function hasRecordedMarks(LearnerSubject $subject): bool
+    {
+        return array_filter($subject->term_averages ?? [], fn ($mark): bool => $mark !== null) !== [];
     }
 
     /**

@@ -20,7 +20,7 @@ class ClassMarksImportController extends Controller
             $out = fopen('php://output', 'w');
             fputcsv($out, ClassMarksImporter::HEADERS);
             foreach ($schoolClass->learners as $learner) {
-                fputcsv($out, [$learner->email, 'quiz', 'Example Quiz', '', '4', now()->toDateString(), '1', '', '']);
+                fputcsv($out, [$learner->email, 'quiz', 'Example Quiz', '1', '', '4', now()->toDateString(), '1', '', '']);
             }
             fclose($out);
         }, str($schoolClass->name)->slug()->append('-marks-template.csv')->toString(), ['Content-Type' => 'text/csv']);

@@ -76,6 +76,17 @@ final class ParentDashboardService
             'child_cards' => $childCards,
             'active_child' => $activeChild,
             'child' => ['name' => $name, 'first_name' => explode(' ', trim($name))[0], 'grade' => null],
+            'snapshot' => null,
+            'activity' => null,
+            'summary' => null,
+            'next_step' => null,
+            'subjects' => [],
+            'support' => [],
+            'support_total' => 0,
+            'wins' => [],
+            'recent' => [],
+            'activity_groups' => [],
+            'progress' => null,
         ];
     }
 

@@ -33,6 +33,8 @@ class ParentPlannerController extends Controller
             return view('parent.planner', [
                 'children' => collect(),
                 'selectedChild' => null,
+                'isSample' => false,
+                'academicYear' => null,
                 'hasPending' => $hasPending,
                 'days' => [],
                 'stats' => [],
@@ -102,6 +104,8 @@ class ParentPlannerController extends Controller
         return view('parent.planner', [
             'children' => $children,
             'selectedChild' => $selectedChild,
+            'isSample' => $rawReport['is_sample'] ?? false,
+            'academicYear' => $rawReport['student']['academic_year'] ?? null,
             'hasPending' => false,
             'days' => $days,
             'stats' => [
@@ -201,6 +205,8 @@ class ParentPlannerController extends Controller
         return view('parent.planner-recap', [
             'children' => $children,
             'selectedChild' => $selectedChild,
+            'isSample' => $rawReport['is_sample'] ?? false,
+            'academicYear' => $rawReport['student']['academic_year'] ?? null,
             'weekStart' => $weekStart,
             'weekEnd' => $weekEnd,
             'prevWeek' => $weekStart->copy()->subWeek()->toDateString(),

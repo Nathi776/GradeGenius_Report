@@ -1,4 +1,4 @@
-@extends('layouts.parent', ['title' => 'Weekly Study Recap · '.$selectedChild->name, 'active' => 'planner'])
+@extends('layouts.parent', ['title' => 'Weekly Study Recap · '.$selectedChild->name, 'active' => 'planner', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
 @php
     $card = 'gg-brutal-card rounded-3xl p-5 sm:p-6';

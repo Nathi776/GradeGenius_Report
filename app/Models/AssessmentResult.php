@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A recorded quiz or past-paper mark for a learner in a subject.
  */
-#[Fillable(['learner_subject_id', 'recorded_by', 'kind', 'title', 'score', 'raw_score', 'max_score', 'weight', 'attempts', 'term', 'academic_year', 'taken_on'])]
+#[Fillable(['learner_subject_id', 'recorded_by', 'kind', 'title', 'score', 'weight', 'raw_score', 'max_score', 'attempts', 'questions_attempted', 'questions_correct', 'term', 'academic_year', 'taken_on'])]
 class AssessmentResult extends Model
 {
     /** @use HasFactory<AssessmentResultFactory> */
@@ -38,9 +38,11 @@ class AssessmentResult extends Model
         return [
             'taken_on' => 'date',
             'score' => 'integer',
+            'weight' => 'integer',
             'raw_score' => 'integer',
             'max_score' => 'integer',
-            'weight' => 'integer',
+            'questions_attempted' => 'integer',
+            'questions_correct' => 'integer',
             'term' => 'integer',
             'academic_year' => 'integer',
         ];

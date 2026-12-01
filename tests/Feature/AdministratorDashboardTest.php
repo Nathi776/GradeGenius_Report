@@ -38,6 +38,28 @@ class AdministratorDashboardTest extends TestCase
             ->assertDontSee('Demo data');
     }
 
+    public function test_dashboard_defaults_to_the_latest_year_with_marks_not_a_newer_empty_year(): void
+    {
+        $administrator = User::factory()->create(['role' => 'administrator']);
+        LearnerSubject::factory()->create([
+            'name' => 'Mathematics',
+            'academic_year' => 2025,
+            'term_averages' => [62, null, null, null],
+        ]);
+        LearnerSubject::factory()->create([
+            'name' => 'Science',
+            'academic_year' => 2026,
+            'term_averages' => [null, null, null, null],
+        ]);
+
+        $this->actingAs($administrator)
+            ->get('/administrator/reports')
+            ->assertOk()
+            ->assertSee('Academic Year 2025')
+            ->assertSee('Mathematics')
+            ->assertDontSee('No results have been recorded for 2026');
+    }
+
     public function test_non_administrators_cannot_open_the_dashboard(): void
     {
         $teacher = User::factory()->create(['role' => 'teacher']);

@@ -95,6 +95,8 @@ class AuthenticationTest extends TestCase
 
     public function test_teacher_registration_requires_valid_staff_code(): void
     {
+        config(['auth.teacher_registration_code' => null]);
+
         $this->from('/register')->post('/register', [
             'name' => 'Unverified Educator',
             'email' => 'unverified.teacher@example.com',
@@ -109,23 +111,36 @@ class AuthenticationTest extends TestCase
             'name' => 'Invalid Code Educator',
             'email' => 'invalid.code@example.com',
             'role' => 'teacher',
-            'teacher_code' => 'WRONG-CODE-999',
+            'teacher_code' => 'ANY-SUBMITTED-CODE',
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
         ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
 
         $this->assertDatabaseMissing('users', ['email' => 'invalid.code@example.com']);
+        config(['auth.teacher_registration_code' => 'configured-secret']);
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Wrong Code Educator',
+            'email' => 'wrong.code@example.com',
+            'role' => 'teacher',
+            'teacher_code' => 'WRONG-CODE-999',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'wrong.code@example.com']);
     }
 
     public function test_teacher_registration_succeeds_with_valid_staff_code(): void
     {
         Mail::fake();
+        config(['auth.teacher_registration_code' => 'configured-secret']);
 
         $this->post('/register', [
             'name' => 'Verified Educator',
             'email' => 'verified.teacher@example.com',
             'role' => 'teacher',
-            'teacher_code' => config('auth.teacher_registration_code'),
+            'teacher_code' => 'configured-secret',
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
         ])->assertRedirectToRoute('verification.notice');

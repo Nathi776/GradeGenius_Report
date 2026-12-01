@@ -1,4 +1,4 @@
-@extends('layouts.administrator', ['title' => 'Executive Academic Dashboard', 'active' => 'overview'])
+@extends('layouts.administrator', ['title' => 'Executive Academic Dashboard', 'active' => 'overview', 'academicYear' => $dashboard['snapshot']['academic_year'] ?? null])
 
 @php
     $snap = $dashboard['snapshot'];
@@ -16,13 +16,20 @@
     @include('partials.print-header', [
         'title' => 'School-wide Academic Intelligence & Leadership Report',
         'term' => $selectedTerm === 'all' ? 'All Terms' : $terms[(int) $selectedTerm],
+        'academicYear' => $snap['academic_year'] ?? null,
     ])
 
     <div class="gg-portal-dashboard space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Executive Academic Dashboard</h1>
-                <p class="mt-2 text-muted">School-wide results recorded for {{ $snap['academic_year'] }}, by term, grade and subject.</p>
+                <p class="mt-2 text-muted">
+                    @if ($snap['academic_year'] !== null)
+                        School-wide results recorded for {{ $snap['academic_year'] }}, by term, grade and subject.
+                    @else
+                        No academic year with recorded marks is available yet.
+                    @endif
+                </p>
             </div>
             <div class="flex items-center gap-2">
                 <span class="inline-flex items-center gap-2 rounded-full border border-line bg-card-2 px-3 py-1 text-sm text-ink">
@@ -36,7 +43,11 @@
             @if ($dashboard['has_data'])
                 Figures are averages of recorded subject marks for {{ $snap['selected_term'] === 'All Terms' ? 'each learner’s latest recorded term' : $snap['selected_term'] }}. A term with no marks shows “—”, never 0%. “At or above {{ $snap['pass_line'] }}%” is a measuring line, not a confirmed pass rule.
             @else
-                No results have been recorded for {{ $snap['academic_year'] }} {{ $snap['all_terms_selected'] ? 'yet' : 'in '.$snap['selected_term'] }}. Figures appear here once teachers record marks.
+                No results have been recorded
+                @if ($snap['academic_year'] !== null)
+                    for {{ $snap['academic_year'] }}
+                @endif
+                {{ $snap['all_terms_selected'] ? 'yet' : 'in '.$snap['selected_term'] }}. Figures appear here once teachers record marks.
             @endif
         </p>
 

@@ -135,6 +135,7 @@ class TeacherDashboardTest extends TestCase
 
         $this->actingAs($teacher)->get('/teacher/reports')
             ->assertOk()
+            ->assertSee('Teacher workspace')
             ->assertSee('Class Performance Report')
             ->assertSee('Back to teacher dashboard')
             ->assertSee('Physical Sciences · 11B · Grade 11')

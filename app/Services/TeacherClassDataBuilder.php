@@ -14,7 +14,7 @@ final class TeacherClassDataBuilder
     public function __construct(private readonly LearnerReportRepository $marks) {}
 
     /**
-     * @return array{id: int, key: string, name: string, subject: string, grade: int, target: int, learners: list<array<string, mixed>>}
+     * @return array{id: int, key: string, name: string, subject: string, grade: int, academic_year: int|null, target: int, learners: list<array<string, mixed>>}
      */
     public function forClass(SchoolClass $schoolClass): array
     {
@@ -30,6 +30,7 @@ final class TeacherClassDataBuilder
             'name' => $schoolClass->name,
             'subject' => $schoolClass->subject,
             'grade' => $schoolClass->grade,
+            'academic_year' => $schoolClass->academic_year,
             'target' => $schoolClass->target ?? 65,
             'learners' => $schoolClass->learners->map(fn ($learner): array => [
                 'id' => (string) $learner->id,

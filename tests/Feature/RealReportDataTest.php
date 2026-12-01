@@ -55,6 +55,28 @@ class RealReportDataTest extends TestCase
         $this->assertNull((new LearnerReportRepository)->forStudent($student));
     }
 
+    public function test_default_report_uses_only_the_latest_academic_year_with_recorded_marks(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        foreach ([2025 => 55, 2026 => 82] as $year => $mark) {
+            LearnerSubject::factory()->create([
+                'student_id' => $student->id,
+                'name' => 'Mathematics',
+                'academic_year' => $year,
+                'term_averages' => [$mark, null, null, null],
+            ]);
+        }
+
+        $repository = new LearnerReportRepository;
+        $latest = $repository->forStudent($student);
+        $explicitYear = $repository->forStudent($student, 2025);
+
+        $this->assertSame(2026, $latest['student']['academic_year']);
+        $this->assertSame([82, null, null, null], $latest['subjects'][0]['term_averages']);
+        $this->assertSame(2025, $explicitYear['student']['academic_year']);
+        $this->assertNull($latest['student']['grade']);
+    }
+
     public function test_student_pages_show_the_learners_own_marks_not_the_sample_report(): void
     {
         config(['reports.demo_fallback' => false]);
@@ -63,7 +85,12 @@ class RealReportDataTest extends TestCase
         foreach (['/student', '/student/report', '/student/recommendations', '/student/planner'] as $path) {
             $this->actingAs($student)->get($path)->assertOk();
         }
-        $this->actingAs($student)->get('/student/report')->assertSee('Mathematics')->assertDontSee('Physical Sciences');
+        $this->actingAs($student)->get('/student/report')
+            ->assertSee('Mathematics')
+            ->assertDontSee('Physical Sciences')
+            ->assertSee('Academic Year 2026')
+            ->assertSee('Grade not recorded')
+            ->assertSee('cannot be fully reconciled');
     }
 
     public function test_student_without_marks_sees_an_empty_state_when_demo_fallback_is_off(): void
@@ -82,7 +109,11 @@ class RealReportDataTest extends TestCase
         config(['reports.demo_fallback' => true]);
         $student = User::factory()->create(['role' => 'student']);
 
-        $this->actingAs($student)->get('/student/report')->assertOk()->assertSee('Physical Sciences');
+        $this->actingAs($student)->get('/student/report')
+            ->assertOk()
+            ->assertSee('Physical Sciences')
+            ->assertSee('Demonstration sample data')
+            ->assertSee('SAMPLE DATA');
     }
 
     public function test_parent_sees_only_their_confirmed_childs_marks(): void

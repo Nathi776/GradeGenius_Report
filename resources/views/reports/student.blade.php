@@ -1,4 +1,4 @@
-@extends('layouts.student', ['title' => 'Academic Performance', 'active' => 'performance'])
+@extends('layouts.student', ['title' => 'Academic Performance', 'active' => 'performance', 'academicYear' => $academicYear, 'isSample' => $isSample])
 
 @php
     $overall = $report['overall'];
@@ -11,7 +11,7 @@
 
 @section('student-content')
     <div class="mx-auto w-full max-w-4xl">
-        @include('partials.print-header', ['title' => 'Official Learner Academic Performance Report', 'student' => ['name' => auth()->user()->name, 'grade' => 12], 'term' => $report['selected_term']])
+        @include('partials.print-header', ['title' => 'Learner Academic Performance Report', 'student' => $report['student'], 'term' => $report['selected_term'], 'academicYear' => $academicYear, 'isSample' => $isSample])
 
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -27,6 +27,9 @@
             </div>
         </header>
         <p class="no-print mt-4 rounded-xl border border-line bg-card-2 p-3 text-sm text-muted">The term selector updates marks and averages. Topic mastery and assessment activity are not available by term in this sample; the chart continues to show every term.</p>
+        @if (collect($report['subjects'])->contains(fn (array $subject): bool => ! $subject['questions']['complete']))
+            <p class="mt-3 rounded-xl border border-warn/50 bg-warn/10 p-3 text-sm text-ink" role="status">Some earlier assessment question counts were not retained per assessment, so these historical totals cannot be fully reconciled.</p>
+        @endif
 
     {{-- 1. Headline numbers (all derived from the subject list below) --}}
     <section aria-label="Summary" class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -48,7 +51,7 @@
         <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose which lines to show">
             @foreach ($report['chart']['series'] as $s)
                 <button type="button" data-series-toggle="{{ $s['key'] }}" aria-pressed="true"
-                    class="inline-flex items-center gap-2 rounded-full border border-line bg-card-2 px-3 py-1 text-sm text-muted opacity-50 transition aria-pressed:text-white aria-pressed:opacity-100 focus-visible:outline-2 focus-visible:outline-blue">
+                    class="inline-flex items-center gap-2 rounded-full border border-line bg-card-2 px-3 py-1 text-sm text-muted opacity-50 transition aria-pressed:text-ink aria-pressed:opacity-100 focus-visible:outline-2 focus-visible:outline-blue">
                     <span class="size-2.5 rounded-full text-ink" style="background: {{ $s['color'] }}"></span>
                     {{ $s['name'] }}
                 </button>

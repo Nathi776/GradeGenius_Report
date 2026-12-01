@@ -1,4 +1,4 @@
-@extends('layouts.student', ['title' => 'Dashboard', 'active' => 'home'])
+@extends('layouts.student', ['title' => 'Dashboard', 'active' => 'home', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
 @php
     $focus = $dashboard['focus'];
@@ -17,7 +17,7 @@
 @endphp
 
 @section('student-content')
-    @include('partials.print-header', ['title' => 'Learner Academic Performance Overview', 'student' => $student, 'term' => $termLabel])
+    @include('partials.print-header', ['title' => 'Learner Academic Performance Overview', 'student' => $student, 'term' => $termLabel, 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
     <div class="gg-portal-dashboard space-y-5">
         <header class="{{ $card }} flex flex-col gap-5 bg-card p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
@@ -26,7 +26,7 @@
                 <div class="min-w-0">
                     <p class="text-xs font-semibold uppercase tracking-wider text-muted">Student portal · Learner view</p>
                     <h1 class="mt-1 break-words text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{{ $student['name'] }}</h1>
-                    <p class="mt-1 text-sm text-muted">Grade {{ $student['grade'] }} · {{ $termLabel }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ isset($student['grade']) ? 'Grade '.$student['grade'] : 'Grade not recorded' }} · {{ $termLabel }}</p>
                     <p class="mt-2 text-sm font-medium text-ink">Current average {{ $snapshot['average'] }}%@if ($snapshot['questions_answered'] > 0 && $snapshot['accuracy'] !== null) · {{ number_format($snapshot['questions_answered']) }} questions · {{ $snapshot['accuracy'] }}% accuracy @endif</p>
                     <p class="mt-1 text-xs text-muted">Activity sharing: <span class="font-semibold text-ink">{{ auth()->user()->shares_activity ? 'On' : 'Off' }}</span> · <a href="{{ route('student.settings') }}" class="underline underline-offset-2 hover:text-blue focus-visible:outline-2 focus-visible:outline-blue">Manage in Settings</a></p>
                 </div>

@@ -23,6 +23,8 @@ class ParentDashboardController extends Controller
     ): View {
         $verifiedChildren = $request->user()->linkedChildren()->get();
         $learner = null;
+        $isSample = false;
+        $academicYear = null;
 
         if ($verifiedChildren->isNotEmpty()) {
             $terms = ['Term 1', 'Term 2', 'Term 3', 'Term 4'];
@@ -64,6 +66,8 @@ class ParentDashboardController extends Controller
 
             $selected = $verifiedChildren->firstWhere('id', (int) $key);
             $learner = $telemetry->forStudent($selected);
+            $isSample = $reportsByChild[$key]['is_sample'] ?? false;
+            $academicYear = $reportsByChild[$key]['student']['academic_year'] ?? null;
 
             $dashboardData = isset($reportsByChild[$key])
                 ? $dashboard->build($reportsByChild[$key], $names, $key, $childCards)
@@ -99,6 +103,8 @@ class ParentDashboardController extends Controller
             }
 
             $dashboardData = $dashboard->build($reportsByChild[$key], $names, $key, $childCards);
+            $isSample = $reportsByChild[$key]['is_sample'] ?? false;
+            $academicYear = $reportsByChild[$key]['student']['academic_year'] ?? null;
         }
 
         return view('reports.parent-home', [
@@ -107,6 +113,8 @@ class ParentDashboardController extends Controller
             'pendingChildren' => $request->user()->pendingChildren()->get(),
             'terms' => $terms,
             'selectedTerm' => AcademicTermSelection::value($termIndex),
+            'academicYear' => $academicYear,
+            'isSample' => $isSample,
         ]);
     }
 }

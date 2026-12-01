@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\LearnerSubject;
 use App\Models\User;
 use App\Services\StudentReportService;
 use App\Support\DemoReportData;
@@ -45,49 +46,42 @@ class AcademicTermSelectionTest extends TestCase
             ->assertOk()
             ->assertSee('Term 1')
             ->assertSee('63%')
-            ->assertSee('Learning activity overview')
-            ->assertSee('Active weeks')
-            ->assertSee('study time and educator remarks are not recorded', false);
+            ->assertSee('Recorded learning activity')
+            ->assertSee('Subjects at goal');
     }
 
-    public function test_teacher_shows_term_marks_and_hides_unavailable_engagement_data(): void
+    public function test_parent_report_uses_the_selected_term(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'teacher']))
-            ->get('/teacher?term=0')
+        $this->actingAs(User::factory()->create(['role' => 'parent']))
+            ->get('/parent/report/nathi?term=1')
             ->assertOk()
-            ->assertSee('Term 1 Reports')
-            ->assertSee('Academic Term:</span> Term 1', false)
-            ->assertSee('Term 1:')
-            ->assertSee('Quiz scores, learner activity, and study-note engagement are only available for Term 4', false)
-            ->assertSee('data-term-unavailable', false);
-
-        $latestTerm = count(DemoReportData::classesForTeacher()['terms']) - 1;
-        $this->get('/teacher?term='.$latestTerm)
-            ->assertOk()
-            ->assertSee('Term 4 Reports')
-            ->assertSee('Academic Term:</span> Term 4', false)
-            ->assertDontSee('data-term-four-only hidden', false);
-    }
-
-    public function test_teacher_class_report_uses_the_selected_term_average(): void
-    {
-        $this->actingAs(User::factory()->create(['role' => 'teacher']))
-            ->get('/teacher/reports?term=1')
-            ->assertOk()
-            ->assertSee('Academic Term:</span> Term 2', false)
             ->assertSee('Term 2')
-            ->assertSee('61%');
+            ->assertSee('67%');
+    }
+
+    public function test_teacher_class_report_displays_all_terms_in_marksheet(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'teacher']))
+            ->get('/teacher/reports')
+            ->assertOk()
+            ->assertSee('Class Performance Report')
+            ->assertSee('Term 1')
+            ->assertSee('Term 2')
+            ->assertSee('Term 3')
+            ->assertSee('Term 4');
     }
 
     public function test_administrator_school_average_uses_the_selected_term(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'administrator']))
+        $administrator = User::factory()->create(['role' => 'administrator']);
+        LearnerSubject::factory()->create(['name' => 'Mathematics', 'term_averages' => [60, 70, null, null]]);
+        LearnerSubject::factory()->create(['name' => 'English', 'term_averages' => [80, 82, null, null]]);
+
+        $this->actingAs($administrator)
             ->get('/administrator?term=1')
             ->assertOk()
-            ->assertSee('Academic Term:</span> Term 2', false)
             ->assertSee('Term 2')
-            ->assertSee('65.2%')
-            ->assertSee('latest available sample');
+            ->assertSee('76%');
     }
 
     public function test_unknown_term_selection_is_rejected(): void

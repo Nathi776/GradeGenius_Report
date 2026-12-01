@@ -166,7 +166,14 @@ final class TeacherDashboardService
         $average = $this->mean($latest);
 
         return [
-            'class' => ['id' => $class['id'] ?? null, 'name' => $class['name'], 'subject' => $class['subject'], 'grade' => $class['grade'], 'target' => $class['target']],
+            'class' => [
+                'id' => $class['id'] ?? null,
+                'name' => $class['name'],
+                'subject' => $class['subject'],
+                'grade' => $class['grade'],
+                'academic_year' => $class['academic_year'] ?? null,
+                'target' => $class['target'],
+            ],
             'terms' => $terms,
             'rows' => $rows,
             'summary' => [

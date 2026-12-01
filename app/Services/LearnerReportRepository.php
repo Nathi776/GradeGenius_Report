@@ -15,27 +15,26 @@ final class LearnerReportRepository
 {
     public const TERMS = ['Term 1', 'Term 2', 'Term 3', 'Term 4'];
 
-    public const DEFAULT_GRADE = 12;
-
     /**
      * @return array<string, mixed>|null
      */
     public function forStudent(User $student, ?int $year = null): ?array
     {
-        $targetYear = $year ?? (int) date('Y');
         $subjects = $student->learnerSubjects()
-            ->where('academic_year', $targetYear)
             ->with(['topicMasteries', 'assessmentResults'])
+            ->orderByDesc('academic_year')
             ->orderBy('name')
             ->get()
             ->filter(fn (LearnerSubject $subject): bool => $this->hasAnyAverage($subject));
 
-        if ($subjects->isEmpty()) {
-            $subjects = $student->learnerSubjects()
-                ->with(['topicMasteries', 'assessmentResults'])
-                ->orderBy('name')
-                ->get()
-                ->filter(fn (LearnerSubject $subject): bool => $this->hasAnyAverage($subject));
+        if ($year !== null) {
+            $subjects = $subjects->where('academic_year', $year);
+            $targetYear = $year;
+        } else {
+            $targetYear = $subjects->max('academic_year');
+            $subjects = $targetYear === null
+                ? $subjects->take(0)
+                : $subjects->where('academic_year', $targetYear);
         }
 
         if ($subjects->isEmpty()) {
@@ -97,14 +96,16 @@ final class LearnerReportRepository
         return $averages;
     }
 
-    private function gradeFor(User $student, ?int $year = null): int
+    private function gradeFor(User $student, ?int $year = null): ?int
     {
         $query = $student->enrolledClasses();
         if ($year !== null) {
             $query->where('school_classes.academic_year', $year);
         }
 
-        return (int) ($query->max('grade') ?? self::DEFAULT_GRADE);
+        $grade = $query->max('grade');
+
+        return $grade === null ? null : (int) $grade;
     }
 
     private function hasAnyAverage(LearnerSubject $subject): bool
@@ -143,6 +144,9 @@ final class LearnerReportRepository
             'name' => $subject->name,
             'term_averages' => $this->recordedAverages($subject),
             'questions' => ['attempted' => $subject->questions_attempted, 'correct' => min($subject->questions_correct, $subject->questions_attempted)],
+            'question_totals_complete' => ! $subject->assessmentResults->contains(
+                fn ($result): bool => $result->questions_attempted === null || $result->questions_correct === null,
+            ),
             'topics' => $subject->topicMasteries->sortBy('topic')->pluck('mastery', 'topic')->map(fn ($mastery): int => (int) $mastery)->all(),
             'past_papers' => $results->where('kind', 'past_paper')->map($row)->values()->all(),
             'quizzes' => $results->where('kind', 'quiz')->map(fn ($result): array => $row($result) + ['attempts' => $result->attempts ?? 1])->values()->all(),

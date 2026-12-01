@@ -20,6 +20,8 @@ class StudentReportController extends Controller
             'report' => $report,
             'terms' => $raw['terms'],
             'selectedTerm' => AcademicTermSelection::value($termIndex),
+            'academicYear' => $raw['student']['academic_year'] ?? null,
+            'isSample' => $raw['is_sample'] ?? false,
         ]);
     }
 }

@@ -37,6 +37,7 @@ final class StudentReportService
 
         return [
             'student' => $raw['student'],
+            'is_sample' => (bool) ($raw['is_sample'] ?? false),
             'terms' => $terms,
             'selected_term_index' => $termIndex,
             'selected_term' => $terms[$termIndex],
@@ -122,6 +123,7 @@ final class StudentReportService
                 'correct' => $correct,
                 'incorrect' => $attempted - $correct,
                 'accuracy' => $attempted ? (int) round($correct / $attempted * 100) : null,
+                'complete' => $s['question_totals_complete'] ?? true,
             ],
         ];
     }

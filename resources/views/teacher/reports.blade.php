@@ -1,7 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.teacher', ['title' => 'Class Report', 'active' => 'reports', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample])
 @section('title', 'Class Report | GradeGenius')
-@section('content')
-@include('partials.report-header')
+@section('teacher-content')
 @php
     $card = 'rounded-2xl border border-line bg-card p-5 sm:p-6';
     $summary = $report['summary'] ?? null;
@@ -11,10 +10,12 @@
     $signed = fn (?int $n): string => $n === null ? '—' : ($n > 0 ? '+' : ($n < 0 ? '−' : '')).abs($n).' pts';
     $trendSeries = $report === null ? [] : [['key' => 'overall', 'name' => 'Class average', 'color' => '#f23d99', 'points' => $report['trend']['points'], 'area' => true, 'labels' => true]];
 @endphp
-<main class="gg-report">
+<div class="gg-report">
     @include('partials.print-header', [
         'title' => 'Class Marksheet',
         'term' => 'All Terms',
+        'academicYear' => $academicYear ?? null,
+        'isSample' => $isSample,
     ])
     <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
         <a href="{{ route('teacher.home') }}" class="gg-nav-link">← Back to teacher dashboard</a>
@@ -107,5 +108,5 @@
             @endif
         </div>
     @endif
-</main>
+</div>
 @endsection

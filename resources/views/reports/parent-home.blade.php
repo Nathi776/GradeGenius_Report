@@ -1,9 +1,9 @@
-@extends('layouts.parent', ['title' => 'Parent dashboard', 'active' => 'home'])
+@extends('layouts.parent', ['title' => 'Parent dashboard', 'active' => 'home', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
 @php
     $child = $dashboard['child'];
-    $snap = $dashboard['snapshot'];
-    $act = $dashboard['activity'];
+    $snap = $dashboard['snapshot'] ?? null;
+    $act = $dashboard['activity'] ?? null;
     $guardian = auth()->user();
     $text = ['good' => 'text-good', 'mid' => 'text-warn', 'low' => 'text-bad', 'sky' => 'text-sky'];
     $card = 'gg-brutal-card rounded-3xl p-5 sm:p-6';
@@ -18,7 +18,7 @@
 
 @section('parent-content')
     @if ($hasMarks)
-        @include('partials.print-header', ['title' => 'Parent & Guardian Academic Progress Report', 'student' => $dashboard['child'], 'term' => $dashboard['snapshot']['term']])
+        @include('partials.print-header', ['title' => 'Parent & Guardian Academic Progress Report', 'student' => $dashboard['child'], 'term' => $dashboard['snapshot']['term'], 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
     @endif
 
     <div class="gg-portal-dashboard space-y-5">

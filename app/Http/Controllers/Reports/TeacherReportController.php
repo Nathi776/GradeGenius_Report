@@ -34,6 +34,7 @@ class TeacherReportController extends Controller
             'report' => $report,
             'classOptions' => $teachingClasses->map(fn ($schoolClass): array => ['id' => $schoolClass->id, 'label' => $schoolClass->subject.' · '.$schoolClass->name])->all(),
             'isSample' => $isSample,
+            'academicYear' => $report['class']['academic_year'] ?? null,
         ]);
     }
 }

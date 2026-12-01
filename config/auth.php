@@ -124,6 +124,6 @@ return [
     |
     */
 
-    'teacher_registration_code' => env('TEACHER_REGISTRATION_CODE', 'TEACHER-GG-2026'),
+    'teacher_registration_code' => env('TEACHER_REGISTRATION_CODE'),
 
 ];

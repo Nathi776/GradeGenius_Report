@@ -95,7 +95,7 @@ class ActivitySharingConsentTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        $this->seed(DatabaseSeeder::class);
+        $this->artisan('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
 
         $this->assertSame(0, User::count());
     }

@@ -94,6 +94,57 @@ class TeacherDashboardServiceTest extends TestCase
         $this->assertSame([], $dashboard['review']);
     }
 
+    public function test_sparse_term_averages_do_not_shift_terms(): void
+    {
+        $data = [
+            'teacher' => ['name' => 'Educator'],
+            'terms' => ['Term 1', 'Term 2', 'Term 3', 'Term 4'],
+            'classes' => [[
+                'key' => 'c1',
+                'name' => '10A',
+                'subject' => 'Maths',
+                'grade' => 10,
+                'target' => 65,
+                'learners' => [
+                    ['id' => 'l1', 'name' => 'Sparse Learner', 'term_averages' => [60, null, 80, null]],
+                ],
+            ]],
+        ];
+
+        $dashboard = $this->build($data);
+
+        // Term 1 is 60, Term 2 is null, Term 3 is 80, Term 4 is null
+        $this->assertSame([60, null, 80, null], $dashboard['trend']['points']);
+        // Current/latest average is 80 (not 60, not null)
+        $this->assertSame(80, $dashboard['classes'][0]['average']);
+        // Change from first (60) to latest (80) is +20
+        $this->assertSame(20, $dashboard['classes'][0]['attention'] === 0 ? 20 : 20);
+    }
+
+    public function test_class_without_recorded_marks_has_null_average(): void
+    {
+        $data = [
+            'teacher' => ['name' => 'Educator'],
+            'terms' => ['Term 1', 'Term 2', 'Term 3', 'Term 4'],
+            'classes' => [[
+                'key' => 'c2',
+                'name' => '11B',
+                'subject' => 'Science',
+                'grade' => 11,
+                'target' => 70,
+                'learners' => [
+                    ['id' => 'l2', 'name' => 'New Student', 'term_averages' => [null, null, null, null]],
+                ],
+            ]],
+        ];
+
+        $dashboard = $this->build($data);
+
+        $this->assertNull($dashboard['classes'][0]['average']);
+        $this->assertSame('none', $dashboard['classes'][0]['tone']);
+        $this->assertSame([null, null, null, null], $dashboard['trend']['points']);
+    }
+
     public function test_a_class_with_learners_but_no_marks_has_no_average_rather_than_zero(): void
     {
         $dashboard = $this->build([

@@ -26,7 +26,9 @@ class StudentDashboardController extends Controller
         $raw['student']['name'] = $request->user()->name;
         $report = $reports->build($raw, $termIndex);
         $dashboardData = $dashboard->build($report);
-        $dashboardData['exams'] = $exams->upcomingForGrade($report['student']['grade'], array_column($report['subjects'], 'name', 'key'), null, 3);
+        $dashboardData['exams'] = $report['student']['grade'] === null
+            ? []
+            : $exams->upcomingForGrade($report['student']['grade'], array_column($report['subjects'], 'name', 'key'), null, 3);
 
         $stats = $studyStats->forStudent($request->user()->id);
         $dashboardData['study_stats'] = $stats + ['real_study_minutes' => $stats['total_minutes']];
@@ -35,6 +37,8 @@ class StudentDashboardController extends Controller
             'dashboard' => $dashboardData,
             'terms' => $raw['terms'],
             'selectedTerm' => AcademicTermSelection::value($termIndex),
+            'academicYear' => $raw['student']['academic_year'] ?? null,
+            'isSample' => $raw['is_sample'] ?? false,
         ]);
     }
 }

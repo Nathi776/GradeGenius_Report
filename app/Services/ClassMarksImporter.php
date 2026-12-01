@@ -16,7 +16,9 @@ final class ClassMarksImporter
 {
     public const MAX_ROWS = 500;
 
-    public const HEADERS = ['email', 'type', 'title', 'mark', 'term', 'date', 'attempts', 'topic', 'topic_mastery', 'weight'];
+    public const HEADERS = ['email', 'type', 'title', 'weight', 'mark', 'term', 'date', 'attempts', 'topic', 'topic_mastery'];
+
+    public const REQUIRED_HEADERS = ['email', 'type', 'title', 'mark', 'term', 'date'];
 
     public function __construct(private readonly LearnerResultRecorder $recorder) {}
 
@@ -29,9 +31,9 @@ final class ClassMarksImporter
         $header = fgetcsv($handle);
         $columns = array_map(fn ($name): string => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', (string) $name))), $header ?: []);
 
-        $missing = array_diff(['email', 'type', 'title', 'mark', 'term', 'date'], $columns);
+        $missing = array_diff(self::REQUIRED_HEADERS, $columns);
         if ($missing !== []) {
-            return ['imported' => 0, 'updated' => 0, 'errors' => ['The first row must be a header with the columns: '.implode(', ', self::HEADERS).'. Missing: '.implode(', ', $missing).'.']];
+            return ['imported' => 0, 'updated' => 0, 'errors' => ['The first row must include these columns: '.implode(', ', self::REQUIRED_HEADERS).'. Missing: '.implode(', ', $missing).'.']];
         }
 
         $learners = $schoolClass->learners()->get()->keyBy(fn (User $learner): string => strtolower($learner->email));

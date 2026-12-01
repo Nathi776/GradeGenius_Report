@@ -39,6 +39,7 @@ final class LearnerResultRecorder
             $attributes = [
                 'recorded_by' => $teacher->id,
                 'score' => $data['score'],
+                'weight' => $data['weight'] ?? 1,
                 'raw_score' => $data['raw_score'] ?? null,
                 'max_score' => $data['max_score'] ?? null,
                 'attempts' => $data['kind'] === AssessmentResult::KIND_QUIZ ? ($data['attempts'] ?? 1) : null,
@@ -55,25 +56,41 @@ final class LearnerResultRecorder
                 ->whereRaw('lower(title) = ?', [mb_strtolower($title)])
                 ->first();
 
+            $hasQuestionCounts = isset($data['questions_attempted']) || isset($data['questions_correct']);
+            $attempted = isset($data['questions_attempted']) ? (int) $data['questions_attempted'] : null;
+            $correct = isset($data['questions_correct'])
+                ? min((int) $data['questions_correct'], (int) ($attempted ?? 0))
+                : null;
             if ($result === null) {
                 $result = $subject->assessmentResults()->create($attributes + [
                     'kind' => $data['kind'],
                     'title' => $title,
                     'term' => $data['term'],
                     'academic_year' => $academicYear,
+                    'questions_attempted' => $hasQuestionCounts ? ($attempted ?? 0) : null,
+                    'questions_correct' => $hasQuestionCounts ? ($correct ?? 0) : null,
                 ]);
+                $subject->questions_attempted += $attempted ?? 0;
+                $subject->questions_correct += $correct ?? 0;
             } else {
+                $hasQuestionSnapshot = $result->questions_attempted !== null && $result->questions_correct !== null;
+
+                if ($hasQuestionSnapshot) {
+                    $previousAttempted = $result->questions_attempted;
+                    $previousCorrect = $result->questions_correct;
+                    $attempted = $attempted ?? $previousAttempted;
+                    $correct = $correct ?? min($previousCorrect, $attempted);
+                    $attributes['questions_attempted'] = $attempted;
+                    $attributes['questions_correct'] = $correct;
+                    $subject->questions_attempted += $attempted - $previousAttempted;
+                    $subject->questions_correct += $correct - $previousCorrect;
+                }
+
                 $result->update($attributes);
             }
 
             if (! empty($data['topic']) && isset($data['mastery'])) {
                 $subject->topicMasteries()->updateOrCreate(['topic' => $data['topic']], ['mastery' => $data['mastery']]);
-            }
-
-            $attempted = (int) ($data['questions_attempted'] ?? 0);
-            if ($attempted > 0) {
-                $subject->questions_attempted += $attempted;
-                $subject->questions_correct += min((int) ($data['questions_correct'] ?? 0), $attempted);
             }
 
             $subject->term_averages = $this->recalculatedAverages($subject);
@@ -90,11 +107,13 @@ final class LearnerResultRecorder
     {
         $averages = [];
         foreach (range(1, count(LearnerReportRepository::TERMS)) as $term) {
-            $scores = $subject->assessmentResults()
+            $results = $subject->assessmentResults()
                 ->where('term', $term)
                 ->where('academic_year', $subject->academic_year)
                 ->get(['score', 'weight']);
-            $averages[] = AssessmentMark::weightedAverage($scores->map(fn ($result): array => ['score' => $result->score, 'weight' => $result->weight ?? 1]));
+            $averages[] = AssessmentMark::weightedAverage(
+                $results->map(fn (AssessmentResult $result): array => ['score' => $result->score, 'weight' => $result->weight ?? 1]),
+            );
         }
 
         return $averages;

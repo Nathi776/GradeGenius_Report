@@ -64,7 +64,6 @@ final class StudentActivityTracker
         }
         $request->session()->put('student_activity_session_id', $sessionId);
 
-        $this->pruneExpired();
     }
 
     /**

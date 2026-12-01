@@ -179,7 +179,7 @@ class ParentDashboardTest extends TestCase
         config(['reports.demo_fallback' => false]);
         $parent = $this->parent();
         $student = User::factory()->create(['role' => 'student', 'name' => 'Sole Term']);
-        $student->learnerSubjects()->create(['name' => 'Mathematics', 'target' => 65, 'term_averages' => [null, null, null, 45], 'questions_attempted' => 0, 'questions_correct' => 0]);
+        $student->learnerSubjects()->create(['name' => 'Mathematics', 'target' => 70, 'term_averages' => [null, null, null, 45], 'questions_attempted' => 0, 'questions_correct' => 0]);
         $parent->students()->attach($student->id, ['linked_at' => now(), 'status' => 'verified']);
 
         $this->actingAs($parent)->get('/parent')

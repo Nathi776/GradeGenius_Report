@@ -49,7 +49,13 @@
                 @error('title') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
             </div>
 
-            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+                <div>
+                    <label for="weight" class="{{ $label }}">Assessment weight</label>
+                    <input type="number" name="weight" id="weight" min="1" max="255" value="{{ old('weight', 1) }}" class="{{ $input }}">
+                    <p class="mt-1 text-xs text-muted">Relative weight in this term's average.</p>
+                    @error('weight') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
+                </div>
                 <div>
                     <label for="raw_score" class="{{ $label }}">Mark</label>
                     <input type="number" name="raw_score" id="raw_score" required min="0" value="{{ old('raw_score') }}" class="{{ $input }}">

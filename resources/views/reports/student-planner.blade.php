@@ -1,4 +1,4 @@
-@extends('layouts.student', ['title' => 'Study Planner', 'active' => 'planner'])
+@extends('layouts.student', ['title' => 'Study Planner', 'active' => 'planner', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
 @php
     $card = 'rounded-2xl border border-line bg-card p-5 sm:p-6';
@@ -31,7 +31,7 @@
         <header class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Study planner</h1>
-                <p class="mt-2 text-muted">Grade {{ $student['grade'] }} · Your revision sessions for the week ahead</p>
+                <p class="mt-2 text-muted">{{ isset($student['grade']) ? 'Grade '.$student['grade'] : 'Grade not recorded' }} · Your revision sessions for the week ahead</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="document.getElementById('add-session-panel').classList.toggle('hidden')" class="{{ $button }}">

@@ -53,6 +53,24 @@ class RecordLearnerResultTest extends TestCase
         $this->assertSame([null, null, 70, null], $subject->term_averages);
         $this->assertSame(2, AssessmentResult::count());
         $this->assertSame($teacher->id, AssessmentResult::first()->recorded_by);
+        $this->assertSame(1, AssessmentResult::first()->weight);
+    }
+
+    public function test_assessments_without_question_counts_keep_their_per_assessment_totals_unknown(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+
+        $this->actingAs($teacher)->post(
+            "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results",
+            $this->payload(),
+        )->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('assessment_results', [
+            'questions_attempted' => null,
+            'questions_correct' => null,
+        ]);
+        $this->assertSame(0, LearnerSubject::firstOrFail()->questions_attempted);
+        $this->assertSame(0, LearnerSubject::firstOrFail()->questions_correct);
     }
 
     public function test_topic_and_question_totals_are_recorded(): void
@@ -70,6 +88,74 @@ class RecordLearnerResultTest extends TestCase
         $this->assertSame(45, $subject->topicMasteries()->where('topic', 'Probability')->value('mastery'));
         $this->assertSame(20, $subject->questions_attempted);
         $this->assertSame(12, $subject->questions_correct);
+    }
+
+    public function test_correcting_an_assessment_replaces_its_question_count_contribution(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload([
+            'questions_attempted' => 20,
+            'questions_correct' => 12,
+        ]))->assertSessionHasNoErrors();
+        $this->actingAs($teacher)->post($url, $this->payload([
+            'questions_attempted' => 5,
+            'questions_correct' => 3,
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(5, LearnerSubject::firstOrFail()->questions_attempted);
+        $this->assertSame(3, LearnerSubject::firstOrFail()->questions_correct);
+        $this->assertDatabaseHas('assessment_results', [
+            'questions_attempted' => 5,
+            'questions_correct' => 3,
+        ]);
+    }
+
+    public function test_reducing_attempted_questions_clamps_the_retained_correct_count(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload([
+            'questions_attempted' => 20,
+            'questions_correct' => 12,
+        ]))->assertSessionHasNoErrors();
+        $this->actingAs($teacher)->post($url, $this->payload([
+            'questions_attempted' => 5,
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(5, LearnerSubject::firstOrFail()->questions_attempted);
+        $this->assertSame(5, LearnerSubject::firstOrFail()->questions_correct);
+        $this->assertDatabaseHas('assessment_results', [
+            'questions_attempted' => 5,
+            'questions_correct' => 5,
+        ]);
+    }
+
+    public function test_correcting_a_legacy_assessment_without_a_question_snapshot_does_not_double_count(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload([
+            'questions_attempted' => 20,
+            'questions_correct' => 12,
+        ]))->assertSessionHasNoErrors();
+
+        $result = AssessmentResult::firstOrFail();
+        $result->update(['questions_attempted' => null, 'questions_correct' => null]);
+
+        $this->actingAs($teacher)->post($url, $this->payload([
+            'score' => 70,
+            'questions_attempted' => 5,
+            'questions_correct' => 3,
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame(20, LearnerSubject::firstOrFail()->questions_attempted);
+        $this->assertSame(12, LearnerSubject::firstOrFail()->questions_correct);
+        $this->assertNull($result->fresh()->questions_attempted);
+        $this->assertNull($result->fresh()->questions_correct);
     }
 
     public function test_invalid_marks_are_rejected(): void
@@ -177,12 +263,13 @@ class RecordLearnerResultTest extends TestCase
 
         $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['score' => 40]))
             ->assertSessionHasNoErrors();
-        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['score' => 70, 'title' => '  algebra quiz ']))
+        $this->actingAs($teacher)->post("/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results", $this->payload(['score' => 70, 'title' => '  algebra quiz ', 'weight' => 2]))
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', fn (string $status): bool => str_starts_with($status, 'Updated the existing mark'));
 
         $this->assertSame(1, AssessmentResult::count());
         $this->assertSame(70, AssessmentResult::first()->score);
+        $this->assertSame(2, AssessmentResult::first()->weight);
         $this->assertSame([null, null, 70, null], LearnerSubject::first()->term_averages);
     }
 
@@ -248,7 +335,8 @@ class RecordLearnerResultTest extends TestCase
         $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Class Test', 'score' => 80, 'weight' => 1]))->assertSessionHasNoErrors();
         $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Exam', 'score' => 60, 'weight' => 3]))->assertSessionHasNoErrors();
 
-        $this->assertSame(65, LearnerSubject::first()->term_averages[2]);
+        $this->assertSame([null, null, 65, null], LearnerSubject::first()->term_averages);
+        $this->assertDatabaseHas('assessment_results', ['title' => 'Exam', 'weight' => 3]);
     }
 
     public function test_assessments_without_a_weight_count_equally(): void

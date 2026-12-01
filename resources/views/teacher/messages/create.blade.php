@@ -25,7 +25,7 @@
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-muted">Learner Profile</span>
                 <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $student->name }}</h1>
-                <p class="text-xs text-muted mt-0.5">{{ $subject }} · Grade 12 · Target {{ $target }}%</p>
+                <p class="text-xs text-muted mt-0.5">{{ $subject }} · Target {{ $target }}%</p>
             </div>
         </div>
 

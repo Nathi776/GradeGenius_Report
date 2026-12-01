@@ -1,4 +1,4 @@
-@extends('layouts.teacher', ['title' => 'Teacher dashboard', 'active' => 'home'])
+@extends('layouts.teacher', ['title' => 'Teacher dashboard', 'active' => 'home', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
 @php
     $snap = $dashboard['snapshot'];
@@ -14,7 +14,7 @@
 @endphp
 
 @section('teacher-content')
-    @include('partials.print-header', ['title' => 'Teacher Academic Report', 'term' => 'All Terms'])
+    @include('partials.print-header', ['title' => 'Teacher Academic Report', 'term' => 'All Terms', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
     <div class="gg-portal-dashboard space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-3">

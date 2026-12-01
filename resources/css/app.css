@@ -34,6 +34,13 @@
     --color-muted: var(--glass-muted);
     --color-ink: var(--gg-text);
     --color-ink-sub: var(--gg-text-sub);
+    --color-ledger-bg: var(--ledger-bg);
+    --color-ledger-border: var(--ledger-border);
+    --color-ledger-text-primary: var(--ledger-text-primary);
+    --color-ledger-accent: var(--ledger-accent);
+    --color-ledger-caps-pass: var(--ledger-caps-pass);
+    --color-ledger-caps-risk: var(--ledger-caps-risk);
+    --color-ledger-caps-fail: var(--ledger-caps-fail);
 }
 
 /* ================================================================================
@@ -41,6 +48,21 @@
    Matched to https://www.gradegenius.org/
    ================================================================================ */
 :root {
+    --ledger-bg: #f8fafc;
+    --ledger-surface: #ffffff;
+    --ledger-surface-soft: #f1f5f9;
+    --ledger-border: #e2e8f0;
+    --ledger-text-primary: #0f172a;
+    --ledger-text-secondary: #475569;
+    --ledger-accent: #1e293b;
+    --ledger-accent-hover: #0f172a;
+    --ledger-accent-soft: #e2e8f0;
+    --ledger-on-accent: #ffffff;
+    --ledger-focus: #3b82f6;
+    --ledger-caps-pass: #15803d;
+    --ledger-caps-risk: #b45309;
+    --ledger-caps-fail: #b91c1c;
+
     --primary: #f23d99;
     --primary-dark: #c51f79;
     --secondary: #8ee8f4;
@@ -85,6 +107,21 @@
 
 [data-theme="dark"] {
     color-scheme: dark;
+
+    --ledger-bg: #0f172a;
+    --ledger-surface: #111827;
+    --ledger-surface-soft: #1e293b;
+    --ledger-border: #334155;
+    --ledger-text-primary: #f8fafc;
+    --ledger-text-secondary: #cbd5e1;
+    --ledger-accent: #93c5fd;
+    --ledger-accent-hover: #bfdbfe;
+    --ledger-accent-soft: #1e3a5f;
+    --ledger-on-accent: #0f172a;
+    --ledger-focus: #60a5fa;
+    --ledger-caps-pass: #4ade80;
+    --ledger-caps-risk: #fbbf24;
+    --ledger-caps-fail: #f87171;
 
     --logo-base: #ffffff;
     --logo-accent: #ff6b8b;
@@ -1603,21 +1640,21 @@ html { scroll-behavior: smooth; }
    comic .gg-portal-dashboard rules above.
    ================================================================================ */
 .portal-workspace {
-    --portal-ink: #17343a;
-    --portal-muted: #526b70;
-    --portal-line: #d7e3e4;
-    --portal-surface: #ffffff;
-    --portal-surface-soft: #f4f8f8;
-    --portal-accent: #087e83;
-    --portal-accent-hover: #066a6e;
-    --portal-accent-soft: #e0f3f1;
-    --portal-on-accent: #ffffff;
-    --portal-warn: #b45309;
-    --portal-sky-soft: #e5f3f7;
-    --portal-sky-ink: #19434d;
-    --portal-lavender-soft: #edf0f8;
-    --portal-card-shadow: 0 2px 8px rgba(23, 52, 58, 0.035);
-    --portal-panel-shadow: 0 12px 34px rgba(23, 52, 58, 0.07);
+    --portal-ink: var(--ledger-text-primary);
+    --portal-muted: var(--ledger-text-secondary);
+    --portal-line: var(--ledger-border);
+    --portal-surface: var(--ledger-surface);
+    --portal-surface-soft: var(--ledger-surface-soft);
+    --portal-accent: var(--ledger-accent);
+    --portal-accent-hover: var(--ledger-accent-hover);
+    --portal-accent-soft: var(--ledger-accent-soft);
+    --portal-on-accent: var(--ledger-on-accent);
+    --portal-warn: var(--ledger-caps-risk);
+    --portal-sky-soft: #eff6ff;
+    --portal-sky-ink: #1e3a8a;
+    --portal-lavender-soft: #f1f5f9;
+    --portal-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --portal-panel-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 
     --glass-bg: var(--portal-surface);
     --glass-bg-2: var(--portal-surface-soft);
@@ -1628,27 +1665,16 @@ html { scroll-behavior: smooth; }
     --gg-surface-2: var(--portal-surface-soft);
     --gg-line: var(--portal-line);
     --color-brand: var(--portal-accent);
-    --color-blue: var(--portal-accent);
+    --color-blue: var(--ledger-focus);
+    --color-good: var(--ledger-caps-pass);
     --color-warn: var(--portal-warn);
+    --color-bad: var(--ledger-caps-fail);
 
     color: var(--portal-ink);
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 [data-theme="dark"] .portal-workspace {
-    --portal-ink: #e6f1f1;
-    --portal-muted: #a8babb;
-    --portal-line: #34494c;
-    --portal-surface: #172629;
-    --portal-surface-soft: #203235;
-    --portal-accent: #67d1c8;
-    --portal-accent-hover: #8fe0d8;
-    --portal-accent-soft: #234441;
-    --portal-on-accent: #0f2427;
-    --portal-warn: #f5b84b;
-    --portal-sky-soft: #244149;
-    --portal-sky-ink: #d7f0f2;
-    --portal-lavender-soft: #343650;
     --portal-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     --portal-panel-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
 }
@@ -1820,12 +1846,12 @@ html { scroll-behavior: smooth; }
 }
 
 [data-theme="light"] body:has(.portal-workspace) {
-    background: #f3f7f7;
+    background: var(--ledger-bg);
     background-image: none;
 }
 
 [data-theme="dark"] body:has(.portal-workspace) {
-    background: #101a1c;
+    background: var(--ledger-bg);
     background-image: none;
 }
 
@@ -1899,27 +1925,18 @@ html { scroll-behavior: smooth; }
 }
 
 /* ================================================================================
-   WORKSPACE LIGHT MODE: GLASSMORPHISM
-   Glass only reads as glass over colour, so light mode gets a soft teal / sky / lavender backdrop
-   (fixed, plain gradients) and the workspace surfaces become translucent frosted panels.
-   Dark mode is untouched. The selectors start with [data-theme="light"] to out-rank the solid
-   surface rules in the workspace theme block above.
+   CLEAR LEDGER LIGHT MODE
+   Workspace surfaces stay opaque and neutral for predictable contrast and dense report layouts.
    ================================================================================ */
 [data-theme="light"] body:has(.portal-workspace) {
-    background-color: #e9f3f4;
-    background-image:
-        radial-gradient(44rem circle at 6% 4%, rgba(8, 126, 131, 0.26), transparent 62%),
-        radial-gradient(40rem circle at 96% 8%, rgba(110, 168, 240, 0.30), transparent 60%),
-        radial-gradient(46rem circle at 90% 96%, rgba(176, 150, 238, 0.26), transparent 62%),
-        radial-gradient(38rem circle at 4% 92%, rgba(94, 214, 190, 0.28), transparent 60%);
-    background-attachment: fixed;
+    background: var(--ledger-bg);
 }
 
 [data-theme="light"] .portal-workspace {
-    --portal-glass: rgba(255, 255, 255, 0.58);
-    --portal-glass-soft: rgba(255, 255, 255, 0.4);
-    --portal-glass-edge: rgba(255, 255, 255, 0.78);
-    --portal-glass-shadow: 0 8px 28px rgba(23, 52, 58, 0.09), 0 0 0 1px rgba(8, 126, 131, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --portal-glass: var(--portal-surface);
+    --portal-glass-soft: var(--portal-surface-soft);
+    --portal-glass-edge: var(--portal-line);
+    --portal-glass-shadow: var(--portal-card-shadow);
 }
 
 [data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace {
@@ -1928,42 +1945,42 @@ html { scroll-behavior: smooth; }
         border-color: var(--portal-glass-edge);
         background: var(--portal-glass);
         box-shadow: var(--portal-glass-shadow);
-        -webkit-backdrop-filter: blur(20px) saturate(165%);
-        backdrop-filter: blur(20px) saturate(165%);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
     & :is(.bg-card, .gg-brutal-card) {
         border-color: var(--portal-glass-edge);
         background: var(--portal-glass);
         box-shadow: var(--portal-glass-shadow);
-        -webkit-backdrop-filter: blur(18px) saturate(165%);
-        backdrop-filter: blur(18px) saturate(165%);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
     & .bg-card-2 {
         border-color: var(--portal-glass-edge);
         background: var(--portal-glass-soft);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        -webkit-backdrop-filter: blur(12px) saturate(150%);
-        backdrop-filter: blur(12px) saturate(150%);
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
     & [data-nav] nav a:hover {
-        background: rgba(255, 255, 255, 0.55);
+        background: var(--portal-surface-soft);
     }}
 
-/* No backdrop-filter support, or the visitor asked for less transparency: keep readable solid cards. */
+/* Keep the same solid surfaces when backdrop filters are unavailable or transparency is reduced. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     [data-theme="light"] .portal-workspace {
-        --portal-glass: #ffffff;
-        --portal-glass-soft: #f4f8f8;
+        --portal-glass: var(--portal-surface);
+        --portal-glass-soft: var(--portal-surface-soft);
     }
 }
 
 @media (prefers-reduced-transparency: reduce) {
     [data-theme="light"] .portal-workspace {
-        --portal-glass: #ffffff;
-        --portal-glass-soft: #f4f8f8;
+        --portal-glass: var(--portal-surface);
+        --portal-glass-soft: var(--portal-surface-soft);
     }
 
     [data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(aside > div, main > header, .bg-card, .bg-card-2, .gg-brutal-card, .brutal-card, .brutal-card-interactive) {
@@ -1980,7 +1997,7 @@ html { scroll-behavior: smooth; }
    as the workspaces.
    ================================================================================ */
 [data-theme="light"] .portal-workspace {
-    --chart-area: #087e83;
+    --chart-area: var(--ledger-accent);
 }
 
 [data-theme="light"] body:has(.gg-auth) {
@@ -2065,19 +2082,33 @@ html { scroll-behavior: smooth; }
     box-shadow: 0 4px 14px rgba(23, 52, 58, 0.1);
 }
 
-/* Form controls on glass cards need a visible edge, not the near-white card edge. */
+/* Form controls need a clear edge against the ledger surfaces. */
 [data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(input, select, textarea).bg-card-2 {
-    border-color: #9db7ba;
-    background: rgba(255, 255, 255, 0.85);
+    border-color: var(--ledger-border);
+    background: var(--ledger-surface);
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
 [data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(input, select, textarea).bg-card-2:focus {
-    border-color: #087e83;
+    border-color: var(--ledger-focus);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(8, 126, 131, 0.18);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ledger-focus) 18%, transparent);
+}
+
+.gg-page:has(.ledger-workspace)::before,
+.gg-page:has(.ledger-workspace)::after {
+    display: none;
+}
+
+.ledger-workspace .overflow-x-auto {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+}
+
+.ledger-workspace table {
+    font-variant-numeric: tabular-nums;
 }
 
 /* Verification PIN field */

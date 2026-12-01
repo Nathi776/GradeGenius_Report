@@ -59,11 +59,13 @@ class ClassAnnouncementController extends Controller
         $schoolClass = $teacher->teachingClasses()->find($validated['school_class_id']);
         abort_if($schoolClass === null, 403, 'You can only announce to classes you teach.');
 
+        $learnerIds = $schoolClass->learners()->pluck('users.id');
+
         $guardians = User::query()
             ->where('role', 'parent')
-            ->whereHas('students', function ($query) use ($schoolClass): void {
+            ->whereHas('students', function ($query) use ($learnerIds): void {
                 $query->where('parent_student_links.status', 'verified')
-                    ->whereIn('users.id', $schoolClass->learners()->select('users.id'));
+                    ->whereIn('parent_student_links.student_id', $learnerIds);
             })
             ->get();
 

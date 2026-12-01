@@ -148,18 +148,20 @@ class ClassMarksImportTest extends TestCase
         $this->assertSame(0, AssessmentResult::count());
     }
 
-    public function test_the_weight_column_sets_how_much_each_mark_counts(): void
+    public function test_imported_weights_are_applied_to_term_averages(): void
     {
         [$teacher, $schoolClass] = $this->classWithTwoLearners();
         $date = now()->toDateString();
 
-        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date,attempts,topic,topic_mastery,weight\n"
-            ."first@example.com,quiz,Class Test,80,3,{$date},,,,1\n"
-            ."first@example.com,past paper,Exam,60,3,{$date},,,,3\n")
+        $this->upload($teacher, $schoolClass, "email,type,title,weight,mark,term,date\n"
+            ."first@example.com,quiz,Class Test,1,80,3,{$date}\n"
+            ."first@example.com,quiz,Exam,3,60,3,{$date}\n")
             ->assertSessionHasNoErrors()
             ->assertSessionMissing('import_errors');
 
-        $this->assertSame(65, LearnerSubject::first()->term_averages[2]);
+        $subject = LearnerSubject::whereHas('student', fn ($query) => $query->where('email', 'first@example.com'))->firstOrFail();
+        $this->assertSame([null, null, 65, null], $subject->term_averages);
+        $this->assertDatabaseHas('assessment_results', ['title' => 'Exam', 'weight' => 3]);
     }
 
     public function test_a_blank_weight_counts_as_one(): void
@@ -167,8 +169,8 @@ class ClassMarksImportTest extends TestCase
         [$teacher, $schoolClass] = $this->classWithTwoLearners();
         $date = now()->toDateString();
 
-        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date\n"
-            ."first@example.com,quiz,Class Test,80,3,{$date}\n")
+        $this->upload($teacher, $schoolClass, "email,type,title,weight,mark,term,date\n"
+            ."first@example.com,quiz,Class Test,,80,3,{$date}\n")
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('assessment_results', ['title' => 'Class Test', 'weight' => 1]);
@@ -179,8 +181,8 @@ class ClassMarksImportTest extends TestCase
         [$teacher, $schoolClass] = $this->classWithTwoLearners();
         $date = now()->toDateString();
 
-        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date,attempts,topic,topic_mastery,weight\n"
-            ."first@example.com,quiz,Class Test,80,3,{$date},,,,0\n")
+        $this->upload($teacher, $schoolClass, "email,type,title,weight,mark,term,date\n"
+            ."first@example.com,quiz,Class Test,0,80,3,{$date}\n")
             ->assertSessionHas('import_errors');
 
         $this->assertSame(0, AssessmentResult::count());

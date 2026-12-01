@@ -25,8 +25,12 @@
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-75"></span>
                 <span class="relative inline-flex size-2.5 rounded-full bg-good"></span>
             </span>
-            <span class="text-xs font-medium text-ink">Academic Year 2026</span>
-            <span class="text-xs text-muted">·</span>
+            @if ($isSample ?? false)
+                <span class="rounded-full border border-warn/50 bg-warn/10 px-2.5 py-0.5 text-[11px] font-semibold text-ink">Sample data</span>
+            @elseif (! empty($academicYear))
+                <span class="text-xs font-medium text-ink">Academic Year {{ $academicYear }}</span>
+                <span class="text-xs text-muted">·</span>
+            @endif
             @if (isset($terms, $selectedTerm) && ! ($hideWorkspaceTermSelector ?? false))
                 @include('partials.term-selector', ['terms' => $terms, 'selectedTerm' => $selectedTerm])
             @else

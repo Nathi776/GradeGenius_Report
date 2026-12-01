@@ -163,7 +163,7 @@ class AuthController extends Controller
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     $expected = config('auth.teacher_registration_code');
-                    if (! empty($expected) && $value !== $expected) {
+                    if (! is_string($expected) || $expected === '' || ! is_string($value) || ! hash_equals($expected, $value)) {
                         $fail('A valid school staff invite code is required to register as a teacher.');
                     }
                 },

@@ -21,13 +21,17 @@ class StudentRecommendationsController extends Controller
         $raw = $source->forStudent($request->user());
         $raw['student']['name'] = $request->user()->name;
         $report = $reports->build($raw, count($raw['terms']) - 1);
-        $upcoming = $exams->upcomingForGrade($report['student']['grade'], array_column($report['subjects'], 'name', 'key'));
+        $upcoming = $report['student']['grade'] === null
+            ? []
+            : $exams->upcomingForGrade($report['student']['grade'], array_column($report['subjects'], 'name', 'key'));
 
         return view('reports.student-recommendations', [
             'student' => $report['student'],
             'exams' => $upcoming,
             'plan' => $recommendations->build($report, $upcoming),
             'hideWorkspaceTermSelector' => true,
+            'academicYear' => $raw['student']['academic_year'] ?? null,
+            'isSample' => $raw['is_sample'] ?? false,
         ]);
     }
 }
