@@ -6,6 +6,7 @@ use App\Models\AssessmentResult;
 use App\Models\LearnerSubject;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Support\AssessmentMark;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 final class LearnerResultRecorder
 {
     /**
-     * @param  array{kind: string, title: string, score: int, raw_score?: int|null, max_score?: int|null, term: int, taken_on: string, attempts?: int|null, topic?: string|null, mastery?: int|null, questions_attempted?: int|null, questions_correct?: int|null}  $data
+     * @param  array{kind: string, title: string, score: int, weight?: int|null, raw_score?: int|null, max_score?: int|null, term: int, taken_on: string, attempts?: int|null, topic?: string|null, mastery?: int|null, questions_attempted?: int|null, questions_correct?: int|null}  $data
      */
     public function record(User $teacher, User $student, SchoolClass $schoolClass, array $data): AssessmentResult
     {
@@ -43,6 +44,9 @@ final class LearnerResultRecorder
                 'attempts' => $data['kind'] === AssessmentResult::KIND_QUIZ ? ($data['attempts'] ?? 1) : null,
                 'taken_on' => $data['taken_on'],
             ];
+            if (isset($data['weight'])) {
+                $attributes['weight'] = (int) $data['weight'];
+            }
 
             $result = $subject->assessmentResults()
                 ->where('academic_year', $academicYear)
@@ -89,8 +93,8 @@ final class LearnerResultRecorder
             $scores = $subject->assessmentResults()
                 ->where('term', $term)
                 ->where('academic_year', $subject->academic_year)
-                ->pluck('score');
-            $averages[] = $scores->isEmpty() ? null : (int) round($scores->avg());
+                ->get(['score', 'weight']);
+            $averages[] = AssessmentMark::weightedAverage($scores->map(fn ($result): array => ['score' => $result->score, 'weight' => $result->weight ?? 1]));
         }
 
         return $averages;

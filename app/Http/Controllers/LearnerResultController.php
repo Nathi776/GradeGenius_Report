@@ -42,6 +42,7 @@ class LearnerResultController extends Controller
             'score' => ['nullable', 'integer', 'between:0,100', 'required_without:raw_score'],
             'raw_score' => ['nullable', 'integer', 'min:0', 'required_without:score', 'lte:max_score'],
             'max_score' => ['nullable', 'integer', 'between:1,1000', 'required_with:raw_score'],
+            'weight' => ['nullable', 'integer', 'between:1,100'],
             'term' => ['required', 'integer', 'between:1,'.count(LearnerReportRepository::TERMS)],
             'taken_on' => ['required', 'date', 'before_or_equal:today'],
             'attempts' => ['nullable', 'integer', 'between:1,255'],

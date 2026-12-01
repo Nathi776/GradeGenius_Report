@@ -67,6 +67,12 @@
                     @error('taken_on') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
                 </div>
                 <div>
+                    <label for="weight" class="{{ $label }}">Weight</label>
+                    <input type="number" name="weight" id="weight" min="1" max="100" value="{{ old('weight', 1) }}" aria-describedby="weight-help" class="{{ $input }}">
+                    <p id="weight-help" class="mt-1 text-xs text-muted">How much this counts in the term average, relative to your other assessments. Leave at 1 to count every assessment equally.</p>
+                    @error('weight') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
+                </div>
+                <div>
                     <label for="attempts" class="{{ $label }}">Attempts (quiz)</label>
                     <input type="number" name="attempts" id="attempts" min="1" max="255" value="{{ old('attempts', 1) }}" class="{{ $input }}">
                     @error('attempts') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror

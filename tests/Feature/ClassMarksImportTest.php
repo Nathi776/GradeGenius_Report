@@ -147,4 +147,42 @@ class ClassMarksImportTest extends TestCase
 
         $this->assertSame(0, AssessmentResult::count());
     }
+
+    public function test_the_weight_column_sets_how_much_each_mark_counts(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+
+        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date,attempts,topic,topic_mastery,weight\n"
+            ."first@example.com,quiz,Class Test,80,3,{$date},,,,1\n"
+            ."first@example.com,past paper,Exam,60,3,{$date},,,,3\n")
+            ->assertSessionHasNoErrors()
+            ->assertSessionMissing('import_errors');
+
+        $this->assertSame(65, LearnerSubject::first()->term_averages[2]);
+    }
+
+    public function test_a_blank_weight_counts_as_one(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+
+        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date\n"
+            ."first@example.com,quiz,Class Test,80,3,{$date}\n")
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('assessment_results', ['title' => 'Class Test', 'weight' => 1]);
+    }
+
+    public function test_a_weight_of_zero_is_rejected_with_the_line_number(): void
+    {
+        [$teacher, $schoolClass] = $this->classWithTwoLearners();
+        $date = now()->toDateString();
+
+        $this->upload($teacher, $schoolClass, "email,type,title,mark,term,date,attempts,topic,topic_mastery,weight\n"
+            ."first@example.com,quiz,Class Test,80,3,{$date},,,,0\n")
+            ->assertSessionHas('import_errors');
+
+        $this->assertSame(0, AssessmentResult::count());
+    }
 }

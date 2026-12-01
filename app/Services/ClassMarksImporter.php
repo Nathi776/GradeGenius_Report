@@ -16,7 +16,7 @@ final class ClassMarksImporter
 {
     public const MAX_ROWS = 500;
 
-    public const HEADERS = ['email', 'type', 'title', 'mark', 'term', 'date', 'attempts', 'topic', 'topic_mastery'];
+    public const HEADERS = ['email', 'type', 'title', 'mark', 'term', 'date', 'attempts', 'topic', 'topic_mastery', 'weight'];
 
     public function __construct(private readonly LearnerResultRecorder $recorder) {}
 
@@ -78,6 +78,7 @@ final class ClassMarksImporter
                 'term' => $row['term'],
                 'taken_on' => $row['date'],
                 'attempts' => ($row['attempts'] ?? '') === '' ? null : $row['attempts'],
+                'weight' => ($row['weight'] ?? '') === '' ? null : $row['weight'],
                 'topic' => ($row['topic'] ?? '') === '' ? null : $row['topic'],
                 'mastery' => ($row['topic_mastery'] ?? '') === '' ? null : $row['topic_mastery'],
             ], [
@@ -87,6 +88,7 @@ final class ClassMarksImporter
                 'term' => ['required', 'integer', 'between:1,'.count(LearnerReportRepository::TERMS)],
                 'taken_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
                 'attempts' => ['nullable', 'integer', 'between:1,255'],
+                'weight' => ['nullable', 'integer', 'between:1,100'],
                 'topic' => ['nullable', 'string', 'max:120', 'required_with:mastery'],
                 'mastery' => ['nullable', 'integer', 'between:0,100', 'required_with:topic'],
             ]);

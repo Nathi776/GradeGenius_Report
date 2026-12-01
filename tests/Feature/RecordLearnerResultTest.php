@@ -239,4 +239,50 @@ class RecordLearnerResultTest extends TestCase
 
         $this->actingAs($teacher)->post($url, $payload)->assertSessionHasErrors('max_score');
     }
+
+    public function test_term_average_follows_the_weights_the_teacher_entered(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Class Test', 'score' => 80, 'weight' => 1]))->assertSessionHasNoErrors();
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Exam', 'score' => 60, 'weight' => 3]))->assertSessionHasNoErrors();
+
+        $this->assertSame(65, LearnerSubject::first()->term_averages[2]);
+    }
+
+    public function test_assessments_without_a_weight_count_equally(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'First', 'score' => 80]))->assertSessionHasNoErrors();
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Second', 'score' => 60]))->assertSessionHasNoErrors();
+
+        $this->assertSame(70, LearnerSubject::first()->term_averages[2]);
+        $this->assertDatabaseMissing('assessment_results', ['weight' => 0]);
+    }
+
+    public function test_changing_a_weight_recalculates_the_term_average(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Class Test', 'score' => 80]));
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Exam', 'score' => 60]));
+        $this->actingAs($teacher)->post($url, $this->payload(['title' => 'Exam', 'score' => 60, 'weight' => 3]));
+
+        $this->assertDatabaseCount('assessment_results', 2);
+        $this->assertSame(65, LearnerSubject::first()->term_averages[2]);
+    }
+
+    public function test_a_weight_must_be_a_whole_number_from_1_to_100(): void
+    {
+        [$teacher, $student, $schoolClass] = $this->classWithLearner();
+        $url = "/teacher/classes/{$schoolClass->id}/learners/{$student->id}/results";
+
+        $this->actingAs($teacher)->post($url, $this->payload(['weight' => 0]))->assertSessionHasErrors('weight');
+        $this->actingAs($teacher)->post($url, $this->payload(['weight' => 101]))->assertSessionHasErrors('weight');
+        $this->assertDatabaseCount('assessment_results', 0);
+    }
 }

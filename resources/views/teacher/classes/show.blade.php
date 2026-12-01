@@ -40,7 +40,7 @@
 
     <section class="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-3" aria-labelledby="import-heading">
         <h2 id="import-heading" class="text-lg font-semibold text-ink">Import marks from a CSV file</h2>
-        <p class="text-sm text-muted">Columns: email, type (quiz or past paper), title, mark (a percentage such as 72, or marks out of a total such as 18/25), term (1 to 4), date (YYYY-MM-DD), and optionally attempts, topic and topic_mastery. If any row is wrong nothing is imported.</p>
+        <p class="text-sm text-muted">Columns: email, type (quiz or past paper), title, mark (a percentage such as 72, or marks out of a total such as 18/25), term (1 to 4), date (YYYY-MM-DD), and optionally attempts, topic, topic_mastery and weight (how much the mark counts in the term average; blank counts as 1). If any row is wrong nothing is imported.</p>
         @if (session('import_errors'))
             <div class="rounded-xl border border-bad/40 bg-bad/10 p-3 text-sm text-ink" role="alert">
                 <p class="font-semibold">Nothing was imported. Please fix these rows:</p>
