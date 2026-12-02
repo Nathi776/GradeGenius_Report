@@ -26,7 +26,7 @@ class SeedSampleData extends Command
             return self::FAILURE;
         }
 
-        app(SampleSchoolSeeder::class)->setContainer($this->laravel)->setCommand($this)->__invoke($password ?: null);
+        app(SampleSchoolSeeder::class)->setContainer($this->laravel)->setCommand($this)->__invoke($password === '' ? [] : ['password' => $password]);
 
         return self::SUCCESS;
     }
