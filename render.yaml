@@ -34,6 +34,11 @@ services:
         value: sync          # no worker on this plan; see the commented worker below
       - key: LOG_CHANNEL
         value: stderr
+      # Turn on once to load the sample school, then remove both again.
+      - key: SEED_SAMPLE_DATA
+        value: "false"
+      - key: SAMPLE_DATA_PASSWORD
+        sync: false
       - key: REPORTS_DEMO_FALLBACK
         value: "false"
       - key: TEACHER_REGISTRATION_CODE
