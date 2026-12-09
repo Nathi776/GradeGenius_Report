@@ -3,7 +3,6 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../views/reports/teacher-home.blade.php";
-@source "../js/teacher-dashboard.js";
 
 @theme {
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -35,6 +34,13 @@
     --color-muted: var(--glass-muted);
     --color-ink: var(--gg-text);
     --color-ink-sub: var(--gg-text-sub);
+    --color-ledger-bg: var(--ledger-bg);
+    --color-ledger-border: var(--ledger-border);
+    --color-ledger-text-primary: var(--ledger-text-primary);
+    --color-ledger-accent: var(--ledger-accent);
+    --color-ledger-caps-pass: var(--ledger-caps-pass);
+    --color-ledger-caps-risk: var(--ledger-caps-risk);
+    --color-ledger-caps-fail: var(--ledger-caps-fail);
 }
 
 /* ================================================================================
@@ -42,6 +48,21 @@
    Matched to https://www.gradegenius.org/
    ================================================================================ */
 :root {
+    --ledger-bg: #f8fafc;
+    --ledger-surface: #ffffff;
+    --ledger-surface-soft: #f1f5f9;
+    --ledger-border: #e2e8f0;
+    --ledger-text-primary: #0f172a;
+    --ledger-text-secondary: #475569;
+    --ledger-accent: #1e293b;
+    --ledger-accent-hover: #0f172a;
+    --ledger-accent-soft: #e2e8f0;
+    --ledger-on-accent: #ffffff;
+    --ledger-focus: #3b82f6;
+    --ledger-caps-pass: #15803d;
+    --ledger-caps-risk: #b45309;
+    --ledger-caps-fail: #b91c1c;
+
     --primary: #f23d99;
     --primary-dark: #c51f79;
     --secondary: #8ee8f4;
@@ -86,6 +107,21 @@
 
 [data-theme="dark"] {
     color-scheme: dark;
+
+    --ledger-bg: #0f172a;
+    --ledger-surface: #111827;
+    --ledger-surface-soft: #1e293b;
+    --ledger-border: #334155;
+    --ledger-text-primary: #f8fafc;
+    --ledger-text-secondary: #cbd5e1;
+    --ledger-accent: #93c5fd;
+    --ledger-accent-hover: #bfdbfe;
+    --ledger-accent-soft: #1e3a5f;
+    --ledger-on-accent: #0f172a;
+    --ledger-focus: #60a5fa;
+    --ledger-caps-pass: #4ade80;
+    --ledger-caps-risk: #fbbf24;
+    --ledger-caps-fail: #f87171;
 
     --logo-base: #ffffff;
     --logo-accent: #ff6b8b;
@@ -507,19 +543,6 @@ html { scroll-behavior: smooth; }
 }
 
 .gg-button-primary:hover {
-    background: linear-gradient(135deg, #c51f79 0%, #8e0f63 100%);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 #171321;
-}
-
-.gg-button-blue {
-    color: white;
-    background: linear-gradient(135deg, #f23d99 0%, #ff69bd 100%);
-    border: 2.5px solid #171321;
-    box-shadow: 4px 4px 0 #171321;
-}
-
-.gg-button-blue:hover {
     background: linear-gradient(135deg, #c51f79 0%, #8e0f63 100%);
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 #171321;
@@ -1275,10 +1298,6 @@ html { scroll-behavior: smooth; }
     background: linear-gradient(90deg, #f23d99 0%, #8ee8f4 100%);
 }
 
-.gg-bar-topic span {
-    background: var(--secondary);
-}
-
 .gg-note {
     display: flex;
     gap: .85rem;
@@ -1340,98 +1359,6 @@ html { scroll-behavior: smooth; }
     box-shadow: 3px 3px 0 var(--gg-line);
 }
 
-.gg-subject-list { display: grid; gap: .8rem; }
-
-.gg-subject-card {
-    overflow: hidden;
-    border: 2.5px solid var(--gg-line);
-    border-radius: .95rem;
-    background: var(--gg-surface);
-    box-shadow: 3px 3px 0 var(--gg-line);
-    transition: border-color .2s;
-}
-
-.gg-subject-card[open] {
-    border-color: var(--primary);
-}
-
-.gg-subject-card summary {
-    display: grid;
-    grid-template-columns: minmax(13rem, 1.3fr) 7rem 6.5rem minmax(11rem, 1fr) 1rem;
-    gap: 1rem;
-    align-items: center;
-    padding: 1.1rem 1.25rem;
-    cursor: pointer;
-    list-style: none;
-    color: var(--gg-text);
-}
-
-.gg-subject-card summary::-webkit-details-marker { display: none; }
-
-.gg-subject-name {
-    display: inline-flex;
-    align-items: center;
-    gap: .7rem;
-    font-weight: 800;
-    color: var(--gg-text);
-}
-
-.gg-subject-score {
-    font-size: 1.5rem;
-    font-weight: 900;
-    text-align: right;
-    color: var(--gg-text);
-}
-
-.gg-subject-score b {
-    margin-left: .25rem;
-    color: #10b981;
-    font-size: .8rem;
-    font-weight: 700;
-}
-
-.gg-subject-sparkline { width: 6rem; height: 2rem; }
-.gg-subject-sparkline polyline { fill: none; stroke-width: 2.2; }
-
-.gg-subject-goal > span {
-    display: block;
-    height: .45rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.1);
-    border: 1px solid var(--gg-line);
-}
-
-[data-theme="dark"] .gg-subject-goal > span {
-    background: #342c4a;
-    border-color: transparent;
-}
-
-.gg-subject-goal > span b { display: block; height: 100%; border-radius: inherit; }
-
-.gg-subject-goal small {
-    display: block;
-    margin-top: .35rem;
-    color: #10b981;
-    font-size: .75rem;
-    white-space: nowrap;
-    font-weight: 700;
-}
-
-.gg-subject-chevron {
-    color: var(--gg-muted);
-    font-size: 1.1rem;
-    text-align: right;
-}
-
-.gg-subject-details {
-    padding: 0 1.25rem 1.4rem;
-    border-top: 2px solid var(--gg-line);
-    background: var(--gg-surface-2);
-}
-
-.gg-subject-details .gg-bars { margin-top: 1rem; }
-
 /* In Light Theme: ensure cards and student reports use dark text cleanly */
 [data-theme="light"] .bg-card,
 [data-theme="light"] .bg-card-2 {
@@ -1450,7 +1377,6 @@ html { scroll-behavior: smooth; }
 }
 
 /* Labels written for the dark theme in report components (bar-row, details) must stay readable on white cards. */
-[data-theme="light"] .text-slate-100,
 [data-theme="light"] .text-slate-200 {
     color: #171321;
 }
@@ -1530,9 +1456,6 @@ html { scroll-behavior: smooth; }
     .gg-stats { grid-template-columns: repeat(2, 1fr); }
     .gg-metric-grid { grid-template-columns: repeat(2, 1fr); }
     .gg-bar-row { grid-template-columns: 1fr 2fr 2.5rem; gap: .5rem; font-size: .8rem; }
-    .gg-subject-card summary { grid-template-columns: 1fr auto 1rem; }
-    .gg-subject-sparkline, .gg-subject-goal { display: none; }
-    .gg-subject-score { grid-column: 2; }
 }
 
 @media (max-width: 560px) {
@@ -1570,7 +1493,7 @@ html { scroll-behavior: smooth; }
     nav,
     form[action*="logout"],
     .theme-toggle,
-    button:not(.print-include) {
+    button {
         display: none !important;
     }
 
@@ -1621,140 +1544,6 @@ html { scroll-behavior: smooth; }
         margin-bottom: 1.5rem !important;
     }
 
-    .print-break-before {
-        break-before: page;
-        page-break-before: always;
-    }
-}
-
-.teacher-engagement-dashboard {
-    --color-sky: #bae6fd;
-    color: #111111;
-    background-color: #fdfbf7;
-    background-image: radial-gradient(#00000014 1px, transparent 1px);
-    background-size: 20px 20px;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-}
-
-.teacher-engagement-dashboard [class~="text-white"] {
-    color: #ffffff !important;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard {
-    color: #f1f5f9;
-    background-color: #181326;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard .bg-white {
-    background-color: #181326;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard .bg-cream {
-    background-color: #221c35;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard [class~="border-black"] {
-    border-color: #342c4a;
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard .text-neutral-500,
-[data-theme="dark"] .teacher-engagement-dashboard .text-neutral-600,
-[data-theme="dark"] .teacher-engagement-dashboard .text-neutral-700 {
-    color: #d0c9dd;
-}
-
-.teacher-engagement-dashboard .brutal-card {
-    border: 2px solid var(--teacher-dashboard-ink, #000000);
-    box-shadow: 4px 4px 0 var(--teacher-dashboard-shadow, #000000);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.teacher-engagement-dashboard .brutal-card-interactive:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--teacher-dashboard-shadow, #000000);
-}
-
-.teacher-engagement-dashboard .brutal-card-interactive:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 var(--teacher-dashboard-shadow, #000000);
-}
-
-.teacher-engagement-dashboard .brutal-btn {
-    border: 2px solid #000000;
-    box-shadow: 3px 3px 0 #000000;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
-}
-
-.teacher-engagement-dashboard .brutal-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 #000000;
-}
-
-.teacher-engagement-dashboard .brutal-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 #000000;
-}
-
-.teacher-engagement-dashboard .striped-progress {
-    background-image: repeating-linear-gradient(
-        45deg,
-        rgba(0, 0, 0, 0.12),
-        rgba(0, 0, 0, 0.12) 8px,
-        transparent 8px,
-        transparent 16px
-    );
-}
-
-.teacher-engagement-dashboard ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.teacher-engagement-dashboard ::-webkit-scrollbar-track {
-    background: #fdfbf7;
-    border-left: 2px solid #000000;
-}
-
-.teacher-engagement-dashboard ::-webkit-scrollbar-thumb {
-    background: #111111;
-    border-radius: 4px;
-}
-
-@media print {
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard * {
-        visibility: hidden;
-    }
-
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportModal,
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportModal * {
-        visibility: visible;
-    }
-
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportModal {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #ffffff !important;
-        padding: 0 !important;
-        overflow: visible !important;
-    }
-
-    body[data-print-mode="student-report"] .teacher-engagement-dashboard #studentReportCard {
-        max-width: 100% !important;
-        margin: 0 !important;
-        border: 2px solid #000000 !important;
-        box-shadow: none !important;
-    }
-
-    .teacher-engagement-dashboard .no-print {
-        display: none !important;
-    }
-}
-
-[data-theme="dark"] .teacher-engagement-dashboard {
-    --teacher-dashboard-ink: #342c4a;
-    --teacher-dashboard-shadow: rgba(0, 0, 0, 0.55);
 }
 
 .gg-page:has(.gg-portal-dashboard)::after {
@@ -1851,21 +1640,21 @@ html { scroll-behavior: smooth; }
    comic .gg-portal-dashboard rules above.
    ================================================================================ */
 .portal-workspace {
-    --portal-ink: #17343a;
-    --portal-muted: #526b70;
-    --portal-line: #d7e3e4;
-    --portal-surface: #ffffff;
-    --portal-surface-soft: #f4f8f8;
-    --portal-accent: #087e83;
-    --portal-accent-hover: #066a6e;
-    --portal-accent-soft: #e0f3f1;
-    --portal-on-accent: #ffffff;
-    --portal-warn: #b45309;
-    --portal-sky-soft: #e5f3f7;
-    --portal-sky-ink: #19434d;
-    --portal-lavender-soft: #edf0f8;
-    --portal-card-shadow: 0 2px 8px rgba(23, 52, 58, 0.035);
-    --portal-panel-shadow: 0 12px 34px rgba(23, 52, 58, 0.07);
+    --portal-ink: var(--ledger-text-primary);
+    --portal-muted: var(--ledger-text-secondary);
+    --portal-line: var(--ledger-border);
+    --portal-surface: var(--ledger-surface);
+    --portal-surface-soft: var(--ledger-surface-soft);
+    --portal-accent: var(--ledger-accent);
+    --portal-accent-hover: var(--ledger-accent-hover);
+    --portal-accent-soft: var(--ledger-accent-soft);
+    --portal-on-accent: var(--ledger-on-accent);
+    --portal-warn: var(--ledger-caps-risk);
+    --portal-sky-soft: #eff6ff;
+    --portal-sky-ink: #1e3a8a;
+    --portal-lavender-soft: #f1f5f9;
+    --portal-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --portal-panel-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 
     --glass-bg: var(--portal-surface);
     --glass-bg-2: var(--portal-surface-soft);
@@ -1876,27 +1665,16 @@ html { scroll-behavior: smooth; }
     --gg-surface-2: var(--portal-surface-soft);
     --gg-line: var(--portal-line);
     --color-brand: var(--portal-accent);
-    --color-blue: var(--portal-accent);
+    --color-blue: var(--ledger-focus);
+    --color-good: var(--ledger-caps-pass);
     --color-warn: var(--portal-warn);
+    --color-bad: var(--ledger-caps-fail);
 
     color: var(--portal-ink);
     font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 [data-theme="dark"] .portal-workspace {
-    --portal-ink: #e6f1f1;
-    --portal-muted: #a8babb;
-    --portal-line: #34494c;
-    --portal-surface: #172629;
-    --portal-surface-soft: #203235;
-    --portal-accent: #67d1c8;
-    --portal-accent-hover: #8fe0d8;
-    --portal-accent-soft: #234441;
-    --portal-on-accent: #0f2427;
-    --portal-warn: #f5b84b;
-    --portal-sky-soft: #244149;
-    --portal-sky-ink: #d7f0f2;
-    --portal-lavender-soft: #343650;
     --portal-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     --portal-panel-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
 }
@@ -2068,12 +1846,12 @@ html { scroll-behavior: smooth; }
 }
 
 [data-theme="light"] body:has(.portal-workspace) {
-    background: #f3f7f7;
+    background: var(--ledger-bg);
     background-image: none;
 }
 
 [data-theme="dark"] body:has(.portal-workspace) {
-    background: #101a1c;
+    background: var(--ledger-bg);
     background-image: none;
 }
 
@@ -2085,82 +1863,6 @@ html { scroll-behavior: smooth; }
     .portal-workspace main > header {
         margin-top: 0.25rem;
     }
-}
-
-.portal-workspace .teacher-engagement-dashboard {
-    color: var(--portal-ink);
-    background: transparent;
-    background-image: none;
-}
-
-.portal-workspace .teacher-engagement-dashboard > header {
-    border-color: var(--portal-line);
-    background: color-mix(in srgb, var(--portal-surface) 96%, transparent);
-    box-shadow: 0 4px 18px rgba(23, 52, 58, 0.04);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
-
-.portal-workspace .teacher-engagement-dashboard .brutal-card,
-.portal-workspace .teacher-engagement-dashboard .brutal-card-interactive {
-    border: 1px solid var(--portal-line);
-    border-radius: 1rem;
-    background-color: var(--portal-surface);
-    box-shadow: 0 2px 8px rgba(23, 52, 58, 0.05);
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .brutal-btn {
-    border: 1px solid var(--portal-line);
-    border-radius: 0.75rem;
-    box-shadow: none;
-}
-
-.portal-workspace .teacher-engagement-dashboard [class*="shadow-brutal"] {
-    box-shadow: var(--portal-card-shadow);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-black {
-    background-color: var(--portal-accent);
-    color: var(--portal-on-accent);
-}
-
-.portal-workspace .teacher-engagement-dashboard .border-black {
-    border-color: var(--portal-line);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-white,
-.portal-workspace .teacher-engagement-dashboard .bg-cream {
-    background-color: var(--portal-surface);
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-butter,
-.portal-workspace .teacher-engagement-dashboard .bg-mint,
-.portal-workspace .teacher-engagement-dashboard .bg-coral {
-    background-color: var(--portal-accent-soft);
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .bg-sky {
-    background-color: #e5f3f7;
-    color: #19434d;
-}
-
-.portal-workspace .teacher-engagement-dashboard .text-black,
-.portal-workspace .teacher-engagement-dashboard .text-ink {
-    color: var(--portal-ink);
-}
-
-.portal-workspace .teacher-engagement-dashboard .text-neutral-500,
-.portal-workspace .teacher-engagement-dashboard .text-neutral-600,
-.portal-workspace .teacher-engagement-dashboard .text-neutral-700 {
-    color: var(--portal-muted);
-}
-
-[data-theme="dark"] .portal-workspace .teacher-engagement-dashboard .bg-sky {
-    background-color: #244149;
-    color: #d7f0f2;
 }
 
 /* Study planner details (student planner page). Colours come from the workspace theme variables,
@@ -2223,13 +1925,82 @@ html { scroll-behavior: smooth; }
 }
 
 /* ================================================================================
-   WORKSPACE LIGHT MODE: GLASSMORPHISM
-   Glass only reads as glass over colour, so light mode gets a soft teal / sky / lavender backdrop
-   (fixed, plain gradients) and the workspace surfaces become translucent frosted panels.
-   Dark mode is untouched. The selectors start with [data-theme="light"] to out-rank the solid
-   surface rules in the workspace theme block above.
+   CLEAR LEDGER LIGHT MODE
+   Workspace surfaces stay opaque and neutral for predictable contrast and dense report layouts.
    ================================================================================ */
 [data-theme="light"] body:has(.portal-workspace) {
+    background: var(--ledger-bg);
+}
+
+[data-theme="light"] .portal-workspace {
+    --portal-glass: var(--portal-surface);
+    --portal-glass-soft: var(--portal-surface-soft);
+    --portal-glass-edge: var(--portal-line);
+    --portal-glass-shadow: var(--portal-card-shadow);
+}
+
+[data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace {
+    & aside > div,
+    & main > header {
+        border-color: var(--portal-glass-edge);
+        background: var(--portal-glass);
+        box-shadow: var(--portal-glass-shadow);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    & :is(.bg-card, .gg-brutal-card) {
+        border-color: var(--portal-glass-edge);
+        background: var(--portal-glass);
+        box-shadow: var(--portal-glass-shadow);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    & .bg-card-2 {
+        border-color: var(--portal-glass-edge);
+        background: var(--portal-glass-soft);
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    & [data-nav] nav a:hover {
+        background: var(--portal-surface-soft);
+    }}
+
+/* Keep the same solid surfaces when backdrop filters are unavailable or transparency is reduced. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme="light"] .portal-workspace {
+        --portal-glass: var(--portal-surface);
+        --portal-glass-soft: var(--portal-surface-soft);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    [data-theme="light"] .portal-workspace {
+        --portal-glass: var(--portal-surface);
+        --portal-glass-soft: var(--portal-surface-soft);
+    }
+
+    [data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(aside > div, main > header, .bg-card, .bg-card-2, .gg-brutal-card, .brutal-card, .brutal-card-interactive) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ================================================================================
+   LIGHT MODE: CHART ACCENT AND AUTH PAGES
+   The overall chart series follows the text colour (see line-chart.blade.php), and its area fill
+   uses --chart-area: brand teal in light mode, the original pink everywhere else.
+   Sign-in, register and password pages drop the comic-style hard shadows for the same glass look
+   as the workspaces.
+   ================================================================================ */
+[data-theme="light"] .portal-workspace {
+    --chart-area: var(--ledger-accent);
+}
+
+[data-theme="light"] body:has(.gg-auth) {
     background-color: #e9f3f4;
     background-image:
         radial-gradient(44rem circle at 6% 4%, rgba(8, 126, 131, 0.26), transparent 62%),
@@ -2239,74 +2010,152 @@ html { scroll-behavior: smooth; }
     background-attachment: fixed;
 }
 
-[data-theme="light"] .portal-workspace {
-    --portal-glass: rgba(255, 255, 255, 0.58);
-    --portal-glass-soft: rgba(255, 255, 255, 0.4);
-    --portal-glass-edge: rgba(255, 255, 255, 0.78);
-    --portal-glass-shadow: 0 8px 28px rgba(23, 52, 58, 0.09), 0 0 0 1px rgba(8, 126, 131, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+[data-theme="light"] .gg-auth .app-icon-badge {
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 14px rgba(23, 52, 58, 0.1);
 }
 
-[data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace {
-    & aside > div,
-    & main > header {
-        border-color: var(--portal-glass-edge);
-        background: var(--portal-glass);
-        box-shadow: var(--portal-glass-shadow);
-        -webkit-backdrop-filter: blur(20px) saturate(165%);
-        backdrop-filter: blur(20px) saturate(165%);
-    }
-
-    & :is(.bg-card, .gg-brutal-card) {
-        border-color: var(--portal-glass-edge);
-        background: var(--portal-glass);
-        box-shadow: var(--portal-glass-shadow);
-        -webkit-backdrop-filter: blur(18px) saturate(165%);
-        backdrop-filter: blur(18px) saturate(165%);
-    }
-
-    & .bg-card-2 {
-        border-color: var(--portal-glass-edge);
-        background: var(--portal-glass-soft);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        -webkit-backdrop-filter: blur(12px) saturate(150%);
-        backdrop-filter: blur(12px) saturate(150%);
-    }
-
-    & [data-nav] nav a:hover {
-        background: rgba(255, 255, 255, 0.55);
-    }
-
-    & .teacher-engagement-dashboard > header,
-    & .teacher-engagement-dashboard :is(.brutal-card, .brutal-card-interactive) {
-        border-radius: 1.25rem;
-        border-color: var(--portal-glass-edge);
-        background-color: var(--portal-glass);
-        box-shadow: var(--portal-glass-shadow);
-        -webkit-backdrop-filter: blur(18px) saturate(165%);
-        backdrop-filter: blur(18px) saturate(165%);
-    }
-
-    & .teacher-engagement-dashboard :is(.bg-white, .bg-cream) {
-        background-color: var(--portal-glass-soft);
-    }
+[data-theme="light"] .gg-auth .logo-reports-badge {
+    border: 1px solid rgba(8, 126, 131, 0.25);
+    background: rgba(8, 126, 131, 0.12);
+    box-shadow: none;
+    transform: none;
+    color: #0a5a5e;
 }
 
-/* No backdrop-filter support, or the visitor asked for less transparency: keep readable solid cards. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    [data-theme="light"] .portal-workspace {
-        --portal-glass: #ffffff;
-        --portal-glass-soft: #f4f8f8;
-    }
+[data-theme="light"] .gg-auth-card {
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 8px 28px rgba(23, 52, 58, 0.1), 0 0 0 1px rgba(8, 126, 131, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-    [data-theme="light"] .portal-workspace {
-        --portal-glass: #ffffff;
-        --portal-glass-soft: #f4f8f8;
-    }
-
-    [data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(aside > div, main > header, .bg-card, .bg-card-2, .gg-brutal-card, .brutal-card, .brutal-card-interactive) {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
+[data-theme="light"] .gg-auth-card h1 {
+    color: #17343a;
 }
+
+[data-theme="light"] .gg-auth-card > p,
+[data-theme="light"] .gg-auth-card label {
+    color: #526b70;
+}
+
+[data-theme="light"] .gg-auth-card .gg-auth-icon {
+    border: 0;
+    background: #087e83;
+    box-shadow: none;
+    color: #ffffff;
+}
+
+[data-theme="light"] .gg-auth-card :is(input[type=email], input[type=password], input[type=text], select) {
+    border: 1px solid #c3d5d8;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: none;
+    color: #17343a;
+}
+
+[data-theme="light"] .gg-auth-card :is(input[type=email], input[type=password], input[type=text], select):focus {
+    border-color: #087e83;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(8, 126, 131, 0.18);
+}
+
+[data-theme="light"] .gg-auth-card .gg-button-primary {
+    border: 0;
+    background: #087e83;
+    box-shadow: none;
+    color: #ffffff;
+}
+
+[data-theme="light"] .gg-auth-card .gg-button-primary:hover {
+    background: #066a6f;
+    transform: none;
+}
+
+[data-theme="light"] .gg-auth-card :is(.gg-auth-link, .gg-auth-footer a) {
+    color: #087e83;
+}
+
+[data-theme="light"] .gg-auth-corner-toggle button {
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 4px 14px rgba(23, 52, 58, 0.1);
+}
+
+/* Form controls need a clear edge against the ledger surfaces. */
+[data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(input, select, textarea).bg-card-2 {
+    border-color: var(--ledger-border);
+    background: var(--ledger-surface);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+[data-theme="light"] .gg-page:has(.portal-workspace) .portal-workspace :is(input, select, textarea).bg-card-2:focus {
+    border-color: var(--ledger-focus);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ledger-focus) 18%, transparent);
+}
+
+.gg-page:has(.ledger-workspace)::before,
+.gg-page:has(.ledger-workspace)::after {
+    display: none;
+}
+
+.ledger-workspace .overflow-x-auto {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+}
+
+.ledger-workspace table {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Verification PIN field */
+.gg-auth-card .gg-pin-input {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: .5em;
+    padding-left: calc(.9rem + .5em);
+    font-variant-numeric: tabular-nums;
+}
+.gg-auth-card .gg-pin-input::placeholder { letter-spacing: .5em; opacity: .35; }
+
+/* Auth card: stacked secondary actions in light mode */
+.gg-auth-card form + form { margin-top: .6rem; }
+
+[data-theme="light"] .gg-auth-card .gg-button-surface {
+    color: #17343a;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(23, 52, 58, 0.18);
+    box-shadow: none;
+    transform: none;
+}
+
+[data-theme="light"] .gg-auth-card .gg-button-surface:hover:not(:disabled) {
+    border-color: #087e83;
+    background: #fff;
+}
+
+[data-theme="light"] .gg-auth-card .gg-button-surface:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* Landing (light): keep the sunburst brand look, but give floating text a readable frosted backing */
+[data-theme="light"] .gg-landing :is(.gg-stats, .gg-section-heading) {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(86, 16, 62, 0.18);
+}
+
+[data-theme="light"] .gg-landing .gg-section-heading { padding: 1.5rem 2rem 1.75rem; }
+
+[data-theme="light"] .gg-landing .gg-stats {
+    margin-block: 2rem;
+    padding: 2.5rem 1.5rem;
+}
+
+[data-theme="light"] .gg-landing :is(.gg-section-heading p, .gg-stat > span:last-child) { color: #4a3a52; }

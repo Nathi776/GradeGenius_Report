@@ -21,8 +21,10 @@ class SchoolClassFactory extends Factory
         return [
             'teacher_id' => User::factory()->create(['role' => 'teacher']),
             'name' => 'Grade 12'.$this->faker->randomElement(['A', 'B', 'C']),
+            'code' => 'CLS-'.fake()->unique()->bothify('??####'),
             'subject' => $this->faker->randomElement(['Mathematics', 'Physical Sciences', 'Accounting', 'Life Sciences']),
             'grade' => 12,
+            'academic_year' => 2026,
             'target' => 65,
         ];
     }

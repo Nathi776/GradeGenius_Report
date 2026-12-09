@@ -1,58 +1,28 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GradeGenius
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+GradeGenius is a Laravel application for learners, parents, and teachers to review academic progress, record assessments, and plan study sessions.
 
-## About Laravel
+## Local setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. Install PHP and Composer dependencies with `composer install`.
+2. Copy `.env.example` to `.env`, set `APP_KEY` with `php artisan key:generate`, and configure a database.
+3. Set a strong, private `TEACHER_REGISTRATION_CODE` in the environment. Teacher self-registration is disabled when this value is missing; never commit the invite code.
+4. Run `php artisan migrate`.
+5. Install frontend dependencies with `npm ci` and build assets with `npm run build`.
+6. Run the application with `php artisan serve`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Reports default to the latest academic year with recorded marks and identify that year in the report. The demo-report fallback is enabled locally and disabled in production by default. When shown, sample results are explicitly marked as demonstration data and are not official school records. Set `REPORTS_DEMO_FALLBACK` only when intentionally changing this behavior.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Background processing
 
-## Learning Laravel
+The queue uses the configured Laravel queue connection. Run a worker with `php artisan queue:work` to process queued mail and other queued jobs. In production, keep a worker process supervised.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Scheduled cleanup includes student activity retention and notification pruning. Run the scheduler every minute in production with `php artisan schedule:run`; `php artisan schedule:work` is available for local development.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Assessment history note
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+New assessment records keep their own question-count snapshots, so corrections adjust subject totals by the difference rather than adding the same assessment twice. Existing assessments predate these snapshots; their historical question counts cannot be reconstructed reliably. Correcting one of those legacy marks therefore leaves its aggregate question totals unchanged, and affected reports display a reconciliation notice.
 
-## Agentic Development
+## Tests
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Run the PHPUnit suite with `php artisan test`.

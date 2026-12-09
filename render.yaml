@@ -1,0 +1,77 @@
+# Render Blueprint for GradeGenius. The Postgres database already exists, so it is not declared here:
+# paste its INTERNAL database URL into DB_URL when Render asks for it.
+services:
+  - type: web
+    name: gradegenius
+    runtime: docker
+    branch: feat/real-report-data
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    plan: free
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_NAME
+        value: GradeGenius
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false          # php artisan key:generate --show
+      - key: APP_URL
+        sync: false          # https://<your-service>.onrender.com
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false          # the INTERNAL Postgres URL from Render
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync          # no worker on this plan; see the commented worker below
+      - key: LOG_CHANNEL
+        value: stderr
+      # Turn on once to load the sample school, then remove both again.
+      - key: SEED_SAMPLE_DATA
+        value: "false"
+      - key: SAMPLE_DATA_PASSWORD
+        sync: false
+      - key: REPORTS_DEMO_FALLBACK
+        value: "false"
+      - key: TEACHER_REGISTRATION_CODE
+        sync: false          # choose a private staff code
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+
+  # Optional (paid plans): process queued mail and scheduled clean-up properly.
+  # Then set QUEUE_CONNECTION to database on the web service and give the worker the same environment variables.
+  #
+  # - type: worker
+  #   name: gradegenius-worker
+  #   runtime: docker
+  #   branch: feat/real-report-data
+  #   dockerfilePath: ./Dockerfile
+  #   dockerCommand: php artisan queue:work --tries=3
+  #   plan: starter
+  #
+  # - type: cron
+  #   name: gradegenius-scheduler
+  #   runtime: docker
+  #   branch: feat/real-report-data
+  #   dockerfilePath: ./Dockerfile
+  #   schedule: "* * * * *"
+  #   dockerCommand: php artisan schedule:run
+  #   plan: starter

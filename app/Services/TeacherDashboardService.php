@@ -36,25 +36,41 @@ final class TeacherDashboardService
             $latest = [];
             $atRisk = 0;
             foreach ($class['learners'] as $learner) {
-                $current = (int) end($learner['term_averages']);
-                $latest[] = $current;
-                foreach ($learner['term_averages'] as $i => $mark) {
-                    $termTotals[$i] += $mark;
-                    $termCounts[$i]++;
+                $termAverages = $learner['term_averages'] ?? [];
+                $recordedMarks = [];
+                foreach ($termAverages as $i => $mark) {
+                    if ($mark !== null && is_numeric($mark)) {
+                        $recordedMarks[$i] = (int) $mark;
+                        if (isset($termTotals[$i])) {
+                            $termTotals[$i] += (int) $mark;
+                            $termCounts[$i]++;
+                        }
+                    }
                 }
-                $reasons = $this->riskReasons($learner['term_averages']);
+
+                if ($recordedMarks === []) {
+                    continue;
+                }
+
+                $current = end($recordedMarks);
+                $first = reset($recordedMarks);
+                $latest[] = $current;
+
+                $reasons = $this->riskReasons(array_values($recordedMarks));
                 $atRisk += $reasons === [] ? 0 : 1;
                 $learners[$learner['id']] = [
                     'id' => $learner['id'],
                     'name' => $learner['name'],
                     'class' => $class['subject'].' · '.$class['name'],
+                    'class_id' => $class['id'] ?? null,
                     'average' => $current,
-                    'change' => $current - $learner['term_averages'][0],
+                    'change' => $current - $first,
                     'reasons' => $reasons,
                 ];
             }
-            $average = $this->mean($latest);
+            $average = $latest === [] ? null : $this->mean($latest);
             $classes[] = [
+                'id' => $class['id'] ?? null,
                 'key' => $class['key'],
                 'name' => $class['name'],
                 'subject' => $class['subject'],
@@ -77,8 +93,10 @@ final class TeacherDashboardService
         $top = array_values(array_filter($learners, fn (array $l): bool => $l['average'] >= self::TOP_AT_LEAST));
         usort($top, fn (array $a, array $b): int => [$b['average'], $a['name']] <=> [$a['average'], $b['name']]);
 
-        $currentAverage = $this->mean(array_column($learners, 'average'));
+        $averages = array_column($learners, 'average');
+        $currentAverage = $averages === [] ? null : $this->mean($averages);
         $firstAverage = $trend[0] ?? $currentAverage;
+        $change = ($currentAverage !== null && $firstAverage !== null) ? $currentAverage - $firstAverage : 0;
 
         return [
             'teacher' => $data['teacher'],
@@ -87,7 +105,7 @@ final class TeacherDashboardService
                 'students' => count($learners),
                 'class_count' => count($classes),
                 'average' => $currentAverage,
-                'change' => $currentAverage - $firstAverage,
+                'change' => $change,
                 'first_term' => $terms[0] ?? '',
                 'at_risk' => count($atRiskList),
                 'top_count' => count($top),
@@ -101,7 +119,74 @@ final class TeacherDashboardService
             'trend' => ['labels' => $terms, 'points' => $trend],
             'classes' => $classes,
             'review' => array_slice($atRiskList, 0, 5),
-            'insights' => $this->insights($classes, count($atRiskList), $currentAverage - $firstAverage, $firstAverage === $currentAverage ? '' : $terms[0] ?? ''),
+            'insights' => $this->insights($classes, count($atRiskList), $change, $firstAverage === $currentAverage ? '' : $terms[0] ?? ''),
+        ];
+    }
+
+    /**
+     * One class as a marksheet: every learner with a slot per term (null where nothing is recorded), their latest
+     * average, the change between their first and latest recorded term and any review reasons, plus the class summary.
+     *
+     * @param  array<string, mixed>  $class  Shape produced by TeacherClassDataBuilder::forClass()
+     * @param  list<string>  $terms
+     * @return array<string, mixed>
+     */
+    public function classReport(array $class, array $terms): array
+    {
+        $termTotals = array_fill(0, count($terms), 0);
+        $termCounts = array_fill(0, count($terms), 0);
+        $rows = [];
+        $latest = [];
+        $flagged = 0;
+
+        foreach ($class['learners'] as $learner) {
+            $slots = [];
+            foreach (array_keys($terms) as $i) {
+                $mark = $learner['term_averages'][$i] ?? null;
+                $slots[$i] = $mark !== null && is_numeric($mark) ? (int) $mark : null;
+            }
+            $recorded = array_filter($slots, fn (?int $mark): bool => $mark !== null);
+
+            $row = ['id' => $learner['id'], 'name' => $learner['name'], 'terms' => $slots, 'latest' => null, 'change' => null, 'reasons' => [], 'has_marks' => $recorded !== []];
+            if ($recorded !== []) {
+                foreach ($recorded as $i => $mark) {
+                    $termTotals[$i] += $mark;
+                    $termCounts[$i]++;
+                }
+                $row['latest'] = end($recorded);
+                $row['change'] = count($recorded) > 1 ? end($recorded) - reset($recorded) : null;
+                $row['reasons'] = $this->riskReasons(array_values($recorded));
+                $latest[] = $row['latest'];
+                $flagged += $row['reasons'] === [] ? 0 : 1;
+            }
+            $rows[] = $row;
+        }
+
+        usort($rows, fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+        $average = $this->mean($latest);
+
+        return [
+            'class' => [
+                'id' => $class['id'] ?? null,
+                'name' => $class['name'],
+                'subject' => $class['subject'],
+                'grade' => $class['grade'],
+                'academic_year' => $class['academic_year'] ?? null,
+                'target' => $class['target'],
+            ],
+            'terms' => $terms,
+            'rows' => $rows,
+            'summary' => [
+                'learners' => count($rows),
+                'with_marks' => count($latest),
+                'without_marks' => count($rows) - count($latest),
+                'average' => $average,
+                'tone' => $this->tone($average, $class['target']),
+                'review' => $flagged,
+                'below_pass' => count(array_filter($latest, fn (int $mark): bool => $mark < self::RISK_BELOW)),
+            ],
+            'trend' => ['labels' => $terms, 'points' => array_map(fn (int $i): ?int => $termCounts[$i] === 0 ? null : (int) round($termTotals[$i] / $termCounts[$i]), array_keys($terms))],
+            'criteria' => ['risk_below' => self::RISK_BELOW, 'decline_points' => self::DECLINE_POINTS],
         ];
     }
 
@@ -109,7 +194,7 @@ final class TeacherDashboardService
      * @param  array<int, int>  $termAverages
      * @return array<int, string>
      */
-    private function riskReasons(array $termAverages): array
+    public function riskReasons(array $termAverages): array
     {
         $reasons = [];
         $current = (int) end($termAverages);
@@ -119,7 +204,7 @@ final class TeacherDashboardService
         if (count($termAverages) >= 2) {
             $drop = (int) $termAverages[count($termAverages) - 2] - $current;
             if ($drop >= self::DECLINE_POINTS) {
-                $reasons[] = 'Down '.$drop.' points since last term';
+                $reasons[] = 'Down '.$drop.' points since the previous recorded term';
             }
         }
 
@@ -141,6 +226,7 @@ final class TeacherDashboardService
             ? ['tone' => 'good', 'text' => 'No learner currently meets the review criteria.']
             : ['tone' => 'mid', 'text' => $atRisk.' '.($atRisk === 1 ? 'learner meets' : 'learners meet').' the review criteria.'];
 
+        $classes = array_values(array_filter($classes, fn (array $class): bool => $class['average'] !== null));
         if ($classes !== []) {
             $byAverage = $classes;
             usort($byAverage, fn (array $a, array $b): int => $b['average'] <=> $a['average']);
@@ -158,16 +244,22 @@ final class TeacherDashboardService
         return $insights;
     }
 
-    private function tone(int $average, int $target): string
+    public function tone(?int $average, int $target): string
     {
+        if ($average === null) {
+            return 'none';
+        }
+
         return $average >= $target ? 'good' : ($target - $average <= self::NEAR_TARGET ? 'mid' : 'low');
     }
 
     /**
+     * The mean of the given marks, or null when there are none: no marks is "no average", never 0%.
+     *
      * @param  array<int, int>  $values
      */
-    private function mean(array $values): int
+    private function mean(array $values): ?int
     {
-        return $values === [] ? 0 : (int) round(array_sum($values) / count($values));
+        return $values === [] ? null : (int) round(array_sum($values) / count($values));
     }
 }

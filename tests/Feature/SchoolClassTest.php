@@ -85,4 +85,52 @@ class SchoolClassTest extends TestCase
         $this->actingAs($teacher)->get("/teacher/classes/{$schoolClass->id}")->assertOk()->assertSee('Add a learner');
         $this->actingAs($teacher)->get('/teacher/classes/create')->assertOk();
     }
+
+    public function test_class_creation_assigns_code_and_academic_year(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+
+        $this->actingAs($teacher)->post('/teacher/classes', [
+            'name' => 'Grade 11 Physical Sciences',
+            'subject' => 'Physical Sciences',
+            'grade' => 11,
+            'academic_year' => 2026,
+            'target' => 65,
+        ])->assertSessionHasNoErrors();
+
+        $class = SchoolClass::where('name', 'Grade 11 Physical Sciences')->firstOrFail();
+        $this->assertSame(2026, $class->academic_year);
+        $this->assertNotEmpty($class->code);
+        $this->assertStringStartsWith('CLS-', $class->code);
+    }
+
+    public function test_unverified_student_cannot_be_enrolled_in_class(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $unverifiedStudent = User::factory()->unverified()->create(['role' => 'student']);
+        $schoolClass = SchoolClass::factory()->create(['teacher_id' => $teacher->id]);
+
+        $this->actingAs($teacher)->from("/teacher/classes/{$schoolClass->id}")
+            ->post("/teacher/classes/{$schoolClass->id}/learners", ['email' => $unverifiedStudent->email])
+            ->assertRedirect("/teacher/classes/{$schoolClass->id}")
+            ->assertSessionHasErrors('email');
+
+        $this->assertFalse($teacher->teachesStudent($unverifiedStudent));
+    }
+
+    public function test_enrolled_learner_receives_class_enrolment_notification(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $student = User::factory()->create(['role' => 'student']);
+        $schoolClass = SchoolClass::factory()->create(['teacher_id' => $teacher->id, 'name' => 'Maths 12A']);
+
+        $this->actingAs($teacher)
+            ->post("/teacher/classes/{$schoolClass->id}/learners", ['email' => $student->email])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $student->notifications()->count());
+        $notification = $student->notifications()->first();
+        $this->assertSame($schoolClass->id, $notification->data['class_id']);
+        $this->assertSame('Maths 12A', $notification->data['class_name']);
+    }
 }

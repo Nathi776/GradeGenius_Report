@@ -2,12 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VerificationPinMail;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -16,9 +17,9 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_user_can_register_and_is_logged_in(): void
+    public function test_a_user_can_register_and_is_asked_for_an_emailed_pin(): void
     {
-        Notification::fake();
+        Mail::fake();
 
         $response = $this->post('/register', [
             'name' => 'Lerato Mokoena',
@@ -28,19 +29,19 @@ class AuthenticationTest extends TestCase
             'password_confirmation' => 'secret-password',
         ]);
 
-        $response->assertRedirectToRoute('student.home');
+        $response->assertRedirectToRoute('verification.notice');
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'name' => 'Lerato Mokoena',
             'email' => 'lerato@example.com',
             'role' => 'student',
         ]);
-        Notification::assertSentTo(User::where('email', 'lerato@example.com')->first(), VerifyEmail::class);
+        Mail::assertSent(VerificationPinMail::class, fn (VerificationPinMail $mail): bool => $mail->hasTo('lerato@example.com'));
     }
 
     public function test_student_can_link_to_an_existing_verified_parent_by_email(): void
     {
-        Notification::fake();
+        Mail::fake();
         $parent = User::factory()->create(['role' => 'parent', 'email' => 'guardian@example.com']);
 
         $this->post('/register', [
@@ -50,7 +51,7 @@ class AuthenticationTest extends TestCase
             'parent_email' => $parent->email,
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
-        ])->assertRedirectToRoute('student.home');
+        ])->assertRedirectToRoute('verification.notice');
 
         $student = User::where('email', 'linked@example.com')->firstOrFail();
         $this->assertTrue($parent->students()->whereKey($student->id)->exists());
@@ -90,6 +91,64 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasErrors('role');
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'unsafe@example.com']);
+    }
+
+    public function test_teacher_registration_requires_valid_staff_code(): void
+    {
+        config(['auth.teacher_registration_code' => null]);
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Unverified Educator',
+            'email' => 'unverified.teacher@example.com',
+            'role' => 'teacher',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'unverified.teacher@example.com']);
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Invalid Code Educator',
+            'email' => 'invalid.code@example.com',
+            'role' => 'teacher',
+            'teacher_code' => 'ANY-SUBMITTED-CODE',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'invalid.code@example.com']);
+        config(['auth.teacher_registration_code' => 'configured-secret']);
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Wrong Code Educator',
+            'email' => 'wrong.code@example.com',
+            'role' => 'teacher',
+            'teacher_code' => 'WRONG-CODE-999',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirect('/register')->assertSessionHasErrors('teacher_code');
+
+        $this->assertDatabaseMissing('users', ['email' => 'wrong.code@example.com']);
+    }
+
+    public function test_teacher_registration_succeeds_with_valid_staff_code(): void
+    {
+        Mail::fake();
+        config(['auth.teacher_registration_code' => 'configured-secret']);
+
+        $this->post('/register', [
+            'name' => 'Verified Educator',
+            'email' => 'verified.teacher@example.com',
+            'role' => 'teacher',
+            'teacher_code' => 'configured-secret',
+            'password' => 'secret-password',
+            'password_confirmation' => 'secret-password',
+        ])->assertRedirectToRoute('verification.notice');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'verified.teacher@example.com',
+            'role' => 'teacher',
+        ]);
     }
 
     public function test_users_are_redirected_to_their_role_dashboard_after_login(): void

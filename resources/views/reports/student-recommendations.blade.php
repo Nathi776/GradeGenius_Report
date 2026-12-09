@@ -1,4 +1,4 @@
-@extends('layouts.student', ['title' => 'Learning Recommendations', 'active' => 'recommendations'])
+@extends('layouts.student', ['title' => 'Learning Recommendations', 'active' => 'recommendations', 'academicYear' => $academicYear ?? null, 'isSample' => $isSample ?? false])
 
 @php
     $summary = $plan['summary'];
@@ -11,7 +11,7 @@
     <div class="space-y-5">
         <header>
             <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Learning recommendations</h1>
-            <p class="mt-2 text-muted">Grade {{ $student['grade'] }} · What to revise first, and why</p>
+            <p class="mt-2 text-muted">{{ isset($student['grade']) ? 'Grade '.$student['grade'] : 'Grade not recorded' }} · What to revise first, and why</p>
         </header>
 
         <section aria-label="Recommendation summary" class="grid grid-cols-2 gap-3 lg:grid-cols-4">

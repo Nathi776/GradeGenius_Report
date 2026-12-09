@@ -34,6 +34,19 @@ class StudentActivityRetentionTest extends TestCase
         $this->assertDatabaseHas('student_activity_sessions', ['id' => $recentSessionId]);
     }
 
+    public function test_activity_start_does_not_prune_expired_sessions_during_a_request(): void
+    {
+        $student = User::factory()->create([
+            'role' => 'student',
+            'email_verified_at' => now(),
+        ]);
+        $oldSessionId = $this->createSession($student, str_repeat('c', 64), now()->subDays(91));
+
+        $this->actingAs($student)->get('/student')->assertOk();
+
+        $this->assertDatabaseHas('student_activity_sessions', ['id' => $oldSessionId]);
+    }
+
     private function createSession(User $student, string $key, Carbon $loginAt): int
     {
         return DB::table('student_activity_sessions')->insertGetId([

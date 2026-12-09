@@ -16,6 +16,11 @@ class ParentReportTest extends TestCase
 
         $response = $this->actingAs(User::factory()->create(['role' => 'parent']))->get('/parent/report');
         $response->assertOk();
+        $response->assertSee('Demonstration sample data')
+            ->assertSee('SAMPLE DATA')
+            ->assertSee('Parent workspace')
+            ->assertDontSee('Official Verified')
+            ->assertDontSee('Bachelor Degree Pass');
         $response->assertSee("Nathi's progress", false);
         foreach (['Mathematics', 'Physical Sciences', 'English Home Language', 'Life Sciences', 'Accounting'] as $subject) {
             $response->assertSee($subject);

@@ -25,8 +25,12 @@
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-75"></span>
                 <span class="relative inline-flex size-2.5 rounded-full bg-good"></span>
             </span>
-            <span class="text-xs font-medium text-ink">Academic Year 2026</span>
-            <span class="text-xs text-muted">·</span>
+            @if ($isSample ?? false)
+                <span class="rounded-full border border-warn/50 bg-warn/10 px-2.5 py-0.5 text-[11px] font-semibold text-ink">Sample data</span>
+            @elseif (! empty($academicYear))
+                <span class="text-xs font-medium text-ink">Academic Year {{ $academicYear }}</span>
+                <span class="text-xs text-muted">·</span>
+            @endif
             @if (isset($terms, $selectedTerm) && ! ($hideWorkspaceTermSelector ?? false))
                 @include('partials.term-selector', ['terms' => $terms, 'selectedTerm' => $selectedTerm])
             @else
@@ -37,6 +41,7 @@
 
     <div class="flex items-center gap-2.5 sm:gap-3">
         {{-- Print / Save PDF Button --}}
+        @if ($showPrintButton ?? true)
         <button type="button" onclick="window.print()"
             title="Print or Save Report as PDF"
             class="inline-flex items-center gap-2 rounded-xl border border-line bg-card-2 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-brand/50 hover:bg-card focus-visible:outline-2 focus-visible:outline-blue">
@@ -44,6 +49,7 @@
             <span class="hidden sm:inline">Print / Save PDF</span>
             <span class="sm:hidden">Print</span>
         </button>
+        @endif
 
         {{-- Notifications Bell --}}
         <a href="{{ route('notifications.index') }}"

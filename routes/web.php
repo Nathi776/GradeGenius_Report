@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassAnnouncementController;
+use App\Http\Controllers\ClassMarksImportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LearnerResultController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ParentActivityController;
 use App\Http\Controllers\ParentDashboardController;
 use App\Http\Controllers\ParentPlannerController;
 use App\Http\Controllers\ParentReportController;
@@ -13,9 +16,12 @@ use App\Http\Controllers\Reports\TeacherReportController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentGuardianLinkController;
+use App\Http\Controllers\StudentGuardianUnlinkController;
 use App\Http\Controllers\StudentPlannerController;
+use App\Http\Controllers\StudentPrivacyController;
 use App\Http\Controllers\StudentRecommendationsController;
 use App\Http\Controllers\StudentReportController;
+use App\Http\Controllers\StudentSettingsController;
 use App\Http\Controllers\TeacherDashboardController;
 use App\Http\Controllers\TeacherMessageController;
 use App\Http\Middleware\RecordStudentActivity;
@@ -50,8 +56,8 @@ Route::post('/logout', [AuthController::class, 'destroy'])
 Route::get('/email/verify', [AuthController::class, 'verificationNotice'])
     ->middleware('auth')
     ->name('verification.notice');
-Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
-    ->middleware(['auth', 'signed'])
+Route::post('/email/verify', [AuthController::class, 'verifyEmail'])
+    ->middleware(['auth', 'throttle:10,1'])
     ->name('verification.verify');
 Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])
     ->middleware(['auth', 'throttle:6,1'])
@@ -75,9 +81,16 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->group(function (): void {
             Route::get('/', StudentDashboardController::class)
                 ->name('home');
+            Route::get('/settings', StudentSettingsController::class)
+                ->name('settings');
             Route::post('/guardians', StudentGuardianLinkController::class)
                 ->middleware('throttle:login')
                 ->name('guardians.store');
+            Route::delete('/guardians/{parent}', StudentGuardianUnlinkController::class)
+                ->whereNumber('parent')
+                ->name('guardians.destroy');
+            Route::post('/privacy/activity-sharing', [StudentPrivacyController::class, 'updateActivitySharing'])
+                ->name('privacy.activity-sharing');
             Route::get('/report', StudentReportController::class)
                 ->name('report');
             Route::get('/recommendations', StudentRecommendationsController::class)
@@ -119,6 +132,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
             Route::post('/links/{student}/reject', [ParentStudentLinkController::class, 'reject'])
                 ->whereNumber('student')
                 ->name('links.reject');
+            Route::get('/activity', ParentActivityController::class)
+                ->name('activity');
             Route::get('/planner', [ParentPlannerController::class, 'show'])
                 ->name('planner');
             Route::get('/planner/recap', [ParentPlannerController::class, 'recap'])
@@ -173,6 +188,20 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
                 ->whereNumber('class')
                 ->middleware('throttle:60,1')
                 ->name('classes.learners.store');
+            Route::get('/classes/{class}/marks-template', [ClassMarksImportController::class, 'template'])
+                ->whereNumber('class')
+                ->name('classes.marks.template');
+            Route::post('/classes/{class}/marks-import', [ClassMarksImportController::class, 'store'])
+                ->whereNumber('class')
+                ->middleware('throttle:10,1')
+                ->name('classes.marks.import');
+            Route::get('/classes/{class}/learners/{learner}/results/create', [LearnerResultController::class, 'create'])
+                ->whereNumber(['class', 'learner'])
+                ->name('classes.learners.results.create');
+            Route::post('/classes/{class}/learners/{learner}/results', [LearnerResultController::class, 'store'])
+                ->whereNumber(['class', 'learner'])
+                ->middleware('throttle:60,1')
+                ->name('classes.learners.results.store');
             Route::delete('/classes/{class}/learners/{learner}', [SchoolClassController::class, 'removeLearner'])
                 ->whereNumber(['class', 'learner'])
                 ->name('classes.learners.destroy');

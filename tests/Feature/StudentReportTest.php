@@ -18,7 +18,11 @@ class StudentReportTest extends TestCase
         $response = $this->actingAs(User::factory()->create([
             'role' => 'student',
         ]))->get('/student/report');
-        $response->assertOk();
+        $response->assertOk()
+            ->assertSee('Demonstration sample data')
+            ->assertSee('SAMPLE DATA')
+            ->assertDontSee('Official Verified')
+            ->assertDontSee('Bachelor Degree Pass');
 
         foreach (DemoReportData::forStudent()['subjects'] as $subject) {
             $response->assertSee($subject['name']);

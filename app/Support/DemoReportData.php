@@ -17,7 +17,8 @@ final class DemoReportData
             ->modify("-{$daysAgo} days")->format('Y-m-d');
 
         return [
-            'student' => ['name' => 'Nathi', 'grade' => 12],
+            'student' => ['name' => 'Nathi', 'grade' => 12, 'academic_year' => null],
+            'is_sample' => true,
             'terms' => ['Term 1', 'Term 2', 'Term 3', 'Term 4'],
             'target' => 75,
             'subjects' => [

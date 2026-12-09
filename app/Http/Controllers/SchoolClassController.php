@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\ClassEnrolmentNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class SchoolClassController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'subject' => ['required', 'string', 'max:120'],
             'grade' => ['required', 'integer', 'between:1,12'],
+            'academic_year' => ['nullable', 'integer', 'between:2020,2099'],
             'target' => ['nullable', 'integer', 'between:0,100'],
         ]);
 
@@ -72,11 +74,20 @@ class SchoolClassController extends Controller
             return back()->withInput()->withErrors(['email' => 'No learner account uses that email address.']);
         }
 
+        if (! $learner->hasVerifiedEmail()) {
+            return back()->withInput()->withErrors(['email' => "{$learner->name} has not verified their email address yet."]);
+        }
+
         if ($schoolClass->learners()->where('users.id', $learner->id)->exists()) {
             return back()->withInput()->withErrors(['email' => "{$learner->name} is already in this class."]);
         }
 
-        $schoolClass->learners()->attach($learner->id);
+        $schoolClass->learners()->attach($learner->id, [
+            'status' => 'enrolled',
+            'enrolled_at' => now(),
+        ]);
+
+        $learner->notify(new ClassEnrolmentNotification($schoolClass, $request->user()));
 
         return back()->with('status', "{$learner->name} added to {$schoolClass->name}.");
     }
