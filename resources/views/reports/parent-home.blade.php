@@ -109,7 +109,7 @@
 
         @if (! $hasMarks)
             <section aria-labelledby="no-marks-heading" class="{{ $card }}">
-                <h2 id="no-marks-heading" class="text-2xl font-normal text-ink">{{ $child['name'] }}</h2>
+                <h2 id="no-marks-heading" class="text-2xl font-bold text-ink">{{ $child['name'] }}</h2>
                 <p class="mt-2 text-base text-ink">No marks have been recorded for {{ $child['first_name'] }} yet.</p>
                 <p class="mt-1 text-sm text-muted">Reports appear here once {{ $child['first_name'] }}'s teacher records quiz or past-paper results. Nothing is estimated in the meantime.</p>
             </section>
@@ -119,7 +119,7 @@
                 <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-black bg-white font-semibold text-2xl text-ink">{{ strtoupper(substr($child['name'], 0, 1)) }}</span>
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-muted">Selected learner · Grade {{ $child['grade'] }} · {{ $snap['term'] }}</p>
-                    <h2 class="mt-1 break-words text-3xl font-normal tracking-tight text-ink sm:text-4xl">{{ $child['name'] }}'s progress</h2>
+                    <h2 class="mt-1 break-words text-3xl font-bold tracking-tight text-ink sm:text-4xl">{{ $child['name'] }}'s progress</h2>
                 </div>
             </div>
             <span class="inline-flex items-center gap-2 rounded-full border border-line bg-card-2 px-3 py-1 text-sm text-ink">
@@ -153,7 +153,7 @@
 
             <section aria-labelledby="progress-heading" class="{{ $card }} lg:col-span-7">
                 <div class="flex flex-wrap items-start justify-between gap-3">
-                    <h2 id="progress-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="progress-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'trending-up', 'size' => 20])
                         Academic progress
                     </h2>
@@ -167,7 +167,7 @@
 
             {{-- 4. Going well: lead with the positives --}}
             <section aria-labelledby="wins-heading" class="{{ $card }} lg:col-span-5">
-                <h2 id="wins-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="wins-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'star', 'size' => 20])
                     Going well
                 </h2>
@@ -190,7 +190,7 @@
 
             {{-- 5. Learning support: each item shows the evidence it comes from --}}
             <section aria-labelledby="support-heading" class="{{ $card }} lg:col-span-5">
-                <h2 id="support-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="support-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'sparkles', 'size' => 20])
                     Subject performance and learning support
                 </h2>
@@ -225,7 +225,7 @@
 
             {{-- 6. Recorded assessments grouped by their available completion date --}}
             <section aria-labelledby="activity-heading" class="{{ $card }} lg:col-span-7">
-                <h2 id="activity-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="activity-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'zap', 'size' => 20])
                     Recorded learning activity
                 </h2>
@@ -267,7 +267,7 @@
             <div class="grid gap-5 lg:grid-cols-2">
                 <section aria-labelledby="sharing-heading" class="{{ $card }}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 id="sharing-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                        <h2 id="sharing-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                             @include('partials.icon', ['name' => 'zap', 'size' => 20])
                             Learner activity
                         </h2>
@@ -287,7 +287,7 @@
 
                 <section aria-labelledby="planner-heading" class="{{ $card }}">
                     <div class="flex items-center justify-between gap-2">
-                        <h2 id="planner-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                        <h2 id="planner-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                             @include('partials.icon', ['name' => 'check-circle', 'size' => 20])
                             Study planner
                         </h2>

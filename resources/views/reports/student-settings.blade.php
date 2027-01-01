@@ -17,7 +17,7 @@
         @endif
 
         <section aria-labelledby="privacy-heading" class="{{ $card }}">
-            <h2 id="privacy-heading" class="text-lg font-normal text-ink">Privacy: activity sharing</h2>
+            <h2 id="privacy-heading" class="text-lg font-bold text-ink">Privacy: activity sharing</h2>
             <p class="mt-1 text-sm text-muted">GradeGenius records when you log in and which pages you visit. This is private by default. If you turn sharing on, your confirmed parents and your teachers can see when you were online. Your marks are shown to your parents and teachers either way.</p>
             <p class="mt-3 text-sm text-ink">Currently: <span class="font-semibold">{{ $sharesActivity ? 'Shared with parents and teachers' : 'Private, only you can see it' }}</span></p>
             <form method="POST" action="{{ route('student.privacy.activity-sharing') }}" class="mt-3">
@@ -28,7 +28,7 @@
         </section>
 
         <section aria-labelledby="guardian-link-heading" class="{{ $card }}">
-            <h2 id="guardian-link-heading" class="text-lg font-normal text-ink">Parent account connection</h2>
+            <h2 id="guardian-link-heading" class="text-lg font-bold text-ink">Parent account connection</h2>
             <p class="mt-1 text-sm text-muted">Link a verified parent account so they can see your reports. The parent must confirm the link before they can see anything.</p>
             @if ($guardians !== [])
                 <ul class="mt-3 space-y-2">

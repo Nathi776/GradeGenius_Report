@@ -10,7 +10,7 @@
 @section('student-content')
     <div class="space-y-5">
         <header>
-            <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Learning recommendations</h1>
+            <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Learning recommendations</h1>
             <p class="mt-2 text-muted">{{ isset($student['grade']) ? 'Grade '.$student['grade'] : 'Grade not recorded' }} · What to revise first, and why</p>
         </header>
 
@@ -23,7 +23,7 @@
 
         <div class="grid gap-5 lg:grid-cols-12">
             <section aria-labelledby="priority-heading" class="{{ $card }} lg:col-span-8">
-                <h2 id="priority-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="priority-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'sparkles', 'size' => 20])
                     Revise in this order
                 </h2>
@@ -72,7 +72,7 @@
 
             <aside class="space-y-5 lg:col-span-4">
                 <section aria-labelledby="exams-heading" class="{{ $card }}">
-                    <h2 id="exams-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="exams-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'calendar', 'size' => 20])
                         Upcoming exams
                     </h2>
@@ -94,7 +94,7 @@
                 </section>
 
                 <section aria-labelledby="planner-heading" class="{{ $card }}">
-                    <h2 id="planner-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="planner-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'check-circle', 'size' => 20])
                         Study planner
                     </h2>

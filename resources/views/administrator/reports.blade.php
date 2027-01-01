@@ -22,7 +22,7 @@
     <div class="gg-portal-dashboard space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Executive Academic Dashboard</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Executive Academic Dashboard</h1>
                 <p class="mt-2 text-muted">
                     @if ($snap['academic_year'] !== null)
                         School-wide results recorded for {{ $snap['academic_year'] }}, by term, grade and subject.
@@ -64,7 +64,7 @@
             <section aria-labelledby="trend-heading" class="{{ $card }} lg:col-span-7">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h2 id="trend-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                        <h2 id="trend-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                             @include('partials.icon', ['name' => 'trending-up', 'size' => 20])
                             School-wide Academic Trajectory
                         </h2>
@@ -79,7 +79,7 @@
 
             {{-- 3. CAPS Achievement Level Distribution --}}
             <section id="levels-heading" aria-labelledby="levels-title" class="{{ $card }} lg:col-span-5">
-                <h2 id="levels-title" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="levels-title" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'bar-chart', 'size' => 20])
                     CAPS Achievement Distribution
                 </h2>
@@ -103,7 +103,7 @@
             <section id="cohorts-heading" aria-labelledby="cohorts-title" class="{{ $card }} lg:col-span-12">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 id="cohorts-title" class="flex items-center gap-2 text-lg font-normal text-ink">
+                        <h2 id="cohorts-title" class="flex items-center gap-2 text-lg font-bold text-ink">
                             @include('partials.icon', ['name' => 'users', 'size' => 20])
                             Cohort Performance by Grade
                         </h2>
@@ -157,7 +157,7 @@
 
             {{-- 5. Subject benchmarks --}}
             <section id="subjects-heading" aria-labelledby="subjects-title" class="{{ $card }} lg:col-span-12">
-                <h2 id="subjects-title" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="subjects-title" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'book-open', 'size' => 20])
                     Subject Benchmarks
                 </h2>

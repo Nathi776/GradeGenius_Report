@@ -31,7 +31,7 @@
 
     @if ($report === null)
         <section class="{{ $card }} mt-4 text-center">
-            <h2 class="text-lg font-normal text-ink">There is no class to report on yet</h2>
+            <h2 class="text-lg font-bold text-ink">There is no class to report on yet</h2>
             <p class="mx-auto mt-2 max-w-xl text-sm text-muted">Create a class, add its learners and record marks. The marksheet shows each learner's average for every term.</p>
             <a href="{{ route('teacher.classes.create') }}" class="gg-button gg-button-surface mt-4 inline-flex">Create your first class</a>
         </section>

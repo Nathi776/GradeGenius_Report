@@ -19,7 +19,7 @@
     <div class="gg-portal-dashboard space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Welcome back, {{ $dashboard['teacher']['name'] }}</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Welcome back, {{ $dashboard['teacher']['name'] }}</h1>
                 <p class="mt-2 text-muted">Teacher workspace: your classes, the marks recorded so far, and the learners who need a closer look.</p>
             </div>
             <div class="no-print flex flex-wrap items-center gap-2">
@@ -43,7 +43,7 @@
 
         @if (! $hasClasses)
             <section class="{{ $card }} text-center" aria-labelledby="empty-heading">
-                <h2 id="empty-heading" class="text-lg font-normal text-ink">You have no classes yet</h2>
+                <h2 id="empty-heading" class="text-lg font-bold text-ink">You have no classes yet</h2>
                 <p class="mx-auto mt-2 max-w-xl text-sm text-muted">Create a class, add its learners, then record or import marks. Averages, trends and learners to review appear here once marks exist.</p>
                 <a href="{{ route('teacher.classes.create') }}" class="{{ $button }} mt-4">Create your first class</a>
             </section>
@@ -61,7 +61,7 @@
 
             <div class="grid gap-5 lg:grid-cols-12">
                 <section aria-labelledby="trend-heading" class="{{ $card }} lg:col-span-7">
-                    <h2 id="trend-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="trend-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'trending-up', 'size' => 20])
                         Average by term
                     </h2>
@@ -72,7 +72,7 @@
                 </section>
 
                 <section aria-labelledby="insights-heading" class="{{ $card }} lg:col-span-5">
-                    <h2 id="insights-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="insights-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'zap', 'size' => 20])
                         What the marks show
                     </h2>
@@ -89,7 +89,7 @@
                 </section>
 
                 <section aria-labelledby="classes-heading" class="{{ $card }} lg:col-span-12">
-                    <h2 id="classes-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="classes-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'book-open', 'size' => 20])
                         Your classes
                     </h2>
@@ -130,7 +130,7 @@
                 </section>
 
                 <section aria-labelledby="review-heading" class="{{ $card }} lg:col-span-12">
-                    <h2 id="review-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="review-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'target', 'size' => 20])
                         Learners to review
                     </h2>

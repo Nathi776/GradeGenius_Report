@@ -59,7 +59,7 @@
 
         <div class="grid gap-5 lg:grid-cols-12">
             <section aria-labelledby="actions-heading" class="{{ $card }} lg:col-span-7">
-                <h2 id="actions-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                <h2 id="actions-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                     @include('partials.icon', ['name' => 'sparkles', 'size' => 20])
                     Your next learning actions
                 </h2>
@@ -77,7 +77,7 @@
 
             <section aria-labelledby="activity-heading" class="{{ $card }} lg:col-span-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="activity-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 id="activity-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'zap', 'size' => 20])
                         Recent assessment activity
                     </h2>
@@ -170,7 +170,7 @@
         <section aria-labelledby="trend-heading" class="{{ $card }}">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 id="trend-heading" class="text-lg font-normal text-ink">Academic trend across all terms</h2>
+                    <h2 id="trend-heading" class="text-lg font-bold text-ink">Academic trend across all terms</h2>
                     <p class="mt-1 text-sm text-muted">Plotted from the marks recorded for each term. Terms without a recorded mark are left empty.</p>
                 </div>
                 <a href="{{ $reportUrl }}" class="{{ $link }}">Full report @include('partials.icon', ['name' => 'arrow-right', 'size' => 15])</a>
@@ -183,7 +183,7 @@
         <section aria-label="Planned learning features" class="{{ $card }} grid gap-6 md:grid-cols-2">
             <div>
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'check-circle', 'size' => 20])
                         Study planner
                     </h2>
@@ -193,7 +193,7 @@
             </div>
             <div class="border-t border-line pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="flex items-center gap-2 text-lg font-normal text-ink">
+                    <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
                         @include('partials.icon', ['name' => 'calendar', 'size' => 20])
                         Upcoming exams
                     </h2>

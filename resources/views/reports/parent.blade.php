@@ -20,7 +20,7 @@
                 @if (auth()->user()?->role === 'parent')
                     <a href="{{ route('parent.home', ['child' => $activeChild, 'term' => $selectedTerm]) }}" class="no-print mb-3 inline-block text-sm text-sky underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-blue">← Back to parent dashboard</a>
                 @endif
-                <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">{{ $report['student']['name'] }}'s progress</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{{ $report['student']['name'] }}'s progress</h1>
                 <p class="mt-2 text-muted">{{ isset($report['student']['grade']) ? 'Grade '.$report['student']['grade'] : 'Grade not recorded' }} · {{ $o['current_term'] }} Report</p>
             </div>
             <div class="no-print flex items-center gap-2">
@@ -68,7 +68,7 @@
         {{-- 2. Where to help, and what is going well --}}
         <div class="mt-6 grid gap-4 lg:grid-cols-2">
             <section aria-labelledby="support-heading" class="{{ $card }}">
-                <h2 id="support-heading" class="text-lg font-normal">Needs support</h2>
+                <h2 id="support-heading" class="text-lg font-bold">Needs support</h2>
                 <ul class="mt-3 space-y-4">
                     @forelse ($report['needs_support'] as $s)
                         <li>
@@ -92,7 +92,7 @@
             </section>
 
             <section aria-labelledby="well-heading" class="{{ $card }}">
-                <h2 id="well-heading" class="text-lg font-normal">Going well</h2>
+                <h2 id="well-heading" class="text-lg font-bold">Going well</h2>
                 <ul class="mt-3 space-y-4">
                     @forelse ($report['going_well'] as $s)
                         <li>
@@ -115,7 +115,7 @@
 
         {{-- 3. One line across the terms --}}
         <section aria-labelledby="progress-heading" class="mt-6 {{ $card }}">
-            <h2 id="progress-heading" class="text-lg font-normal">Average across the terms</h2>
+            <h2 id="progress-heading" class="text-lg font-bold">Average across the terms</h2>
             <div class="mt-4">
                 <x-line-chart :series="[$report['chart']['series'][0]]" :labels="$report['terms']" id="parent-progress" :height="240" />
             </div>
@@ -125,7 +125,7 @@
         <section aria-labelledby="subjects-heading" class="mt-6 {{ $card }}">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 id="subjects-heading" class="text-lg font-normal">Subject by subject</h2>
+                    <h2 id="subjects-heading" class="text-lg font-bold">Subject by subject</h2>
                     <p class="mt-1 text-sm text-muted">Open a subject to see what to work on and ideas for home.</p>
                 </div>
                 <button type="button" data-toggle-all class="rounded-lg border border-line bg-card-2 px-3 py-1.5 text-sm text-sky hover:border-blue focus-visible:outline-2 focus-visible:outline-blue">Expand all</button>
@@ -213,7 +213,7 @@
 
         {{-- 5. Recent assessment activity (completion dates only; no study-time claims) --}}
         <section aria-labelledby="activity-heading" class="mt-6 {{ $card }}">
-            <h2 id="activity-heading" class="text-lg font-normal">Recent assessments</h2>
+            <h2 id="activity-heading" class="text-lg font-bold">Recent assessments</h2>
             <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <x-stat-tile label="Last 30 days" :value="$a['completed_30d']"
                     :sub="$a['delta'] === 0 ? 'Same as the 30 days before' : (($a['delta'] > 0 ? '+' : '−') . abs($a['delta']) . ' vs the 30 days before')" tone="peach" />

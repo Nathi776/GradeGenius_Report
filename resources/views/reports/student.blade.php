@@ -15,7 +15,7 @@
 
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Your Academic Report</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your Academic Report</h1>
                 <p class="mt-2 text-muted">Track your marks, assessments, and learning progress across all {{ $overall['subject_count'] }} subjects.</p>
             </div>
             <div class="no-print flex items-center gap-2">
@@ -41,7 +41,7 @@
 
     {{-- 2. Progress over time: overall + every subject --}}
     <section aria-labelledby="progress-heading" class="mt-6 {{ $card }}" data-chart>
-        <h2 id="progress-heading" class="flex items-center gap-2 text-lg font-normal">
+        <h2 id="progress-heading" class="flex items-center gap-2 text-lg font-bold">
             <svg class="size-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>
             Progress over time
         </h2>
@@ -63,7 +63,7 @@
     <section aria-labelledby="subjects-heading" class="mt-6 {{ $card }}">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h2 id="subjects-heading" class="text-lg font-normal">Subjects</h2>
+                <h2 id="subjects-heading" class="text-lg font-bold">Subjects</h2>
                 <p class="mt-1 text-sm text-muted">Open a subject for its topics, past papers and quizzes. The one furthest from its goal starts open.</p>
             </div>
             <button type="button" data-toggle-all class="rounded-lg border border-line bg-card-2 px-3 py-1.5 text-sm text-sky hover:border-blue focus-visible:outline-2 focus-visible:outline-blue">Expand all</button>
@@ -187,7 +187,7 @@
     {{-- 4. Assessments across all subjects, filterable --}}
     @php $stats = $report['assessment_stats']; @endphp
     <section aria-labelledby="assess-heading" class="mt-6 {{ $card }}">
-        <h2 id="assess-heading" class="flex items-center gap-2 text-lg font-normal">
+        <h2 id="assess-heading" class="flex items-center gap-2 text-lg font-bold">
             <svg class="size-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4M10 17h4"/></svg>
             Assessment performance
         </h2>

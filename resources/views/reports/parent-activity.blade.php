@@ -28,7 +28,7 @@
             </section>
         @elseif (! $learner['sharing'])
             <section class="{{ $card }}">
-                <h2 class="text-lg font-normal text-ink">{{ $learner['name'] }}</h2>
+                <h2 class="text-lg font-bold text-ink">{{ $learner['name'] }}</h2>
                 <p class="mt-2 text-sm text-ink">{{ explode(' ', trim($learner['name']))[0] }} has not shared activity with you.</p>
                 <p class="mt-1 text-sm text-muted">Learners decide this in their own Settings. Their marks and reports are still shown on your dashboard.</p>
             </section>

@@ -30,7 +30,7 @@
         {{-- Top Header --}}
         <header class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-3xl font-normal tracking-tight text-ink sm:text-4xl">Study planner</h1>
+                <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Study planner</h1>
                 <p class="mt-2 text-muted">{{ isset($student['grade']) ? 'Grade '.$student['grade'] : 'Grade not recorded' }} · Your revision sessions for the week ahead</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@
 
         {{-- Main Study Plan Card --}}
         <section aria-labelledby="plan-heading" class="{{ $card }}">
-            <h2 id="plan-heading" class="flex items-center gap-2 text-lg font-normal text-ink">
+            <h2 id="plan-heading" class="flex items-center gap-2 text-lg font-bold text-ink">
                 @include('partials.icon', ['name' => 'check-circle', 'size' => 20])
                 Your plan
             </h2>
