@@ -1567,85 +1567,12 @@ html { scroll-behavior: smooth; }
     display: none;
 }
 
-.gg-portal-dashboard {
-    color: #111111;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-}
-
-.gg-portal-dashboard h1,
-.gg-portal-dashboard h2,
-.gg-portal-dashboard h3 {
-    font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
-    font-weight: 700;
-}
-
-.gg-portal-dashboard .gg-brutal-card {
-    border: 2px solid #111111;
-    box-shadow: 4px 4px 0 #111111;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-.gg-portal-dashboard .bg-card-2 {
-    border: 2px solid #111111;
-    box-shadow: 2px 2px 0 #111111;
-}
-
-[data-theme="light"] body:has(.gg-portal-dashboard) {
-    color: #111111;
-    background-color: #fdfbf7;
-    background-image: radial-gradient(#00000014 1px, transparent 1px);
-    background-size: 20px 20px;
-}
-
 [data-theme="light"] .gg-page:has(.gg-portal-dashboard)::before {
     display: none;
 }
 
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) .bg-card,
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) .gg-brutal-card {
-    border: 2px solid #111111;
-    background: #ffffff;
-    box-shadow: 4px 4px 0 #111111;
-    color: #111111;
-}
-
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) .bg-card-2 {
-    border-color: #111111;
-    background: #fdfbf7;
-    box-shadow: 2px 2px 0 #111111;
-    color: #111111;
-}
-
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) .border-line {
-    border-color: #111111;
-}
-
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) .text-muted,
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) .text-ink-sub {
-    color: #525252;
-}
-
-[data-theme="light"] .gg-page:has(.gg-portal-dashboard) aside a[aria-current] {
-    border-color: #111111;
-    background: #bae6fd;
-    box-shadow: 2px 2px 0 #111111;
-    color: #111111;
-}
-
-[data-theme="dark"] .gg-page:has(.gg-portal-dashboard) .bg-card,
-[data-theme="dark"] .gg-page:has(.gg-portal-dashboard) .gg-brutal-card {
-    border: 2px solid #746b91;
-    background: #1f1a35;
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
-    color: #f1f5f9;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-
-[data-theme="dark"] .gg-page:has(.gg-portal-dashboard) .bg-card-2 {
-    border-color: #746b91;
-    background: #272140;
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+.gg-portal-dashboard .gg-brutal-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 /* ================================================================================
@@ -1653,8 +1580,7 @@ html { scroll-behavior: smooth; }
    Every workspace layout wraps its page in .portal-workspace. Colours live in the --portal-*
    variables below. The shared surface tokens (bg-card, text-muted, border-line ...) are pointed
    at them here, so pages and components pick up the theme without per-class overrides.
-   The selector in the second block repeats the .gg-page:has() scope only to out-rank the older
-   comic .gg-portal-dashboard rules above.
+   The selector in the second block repeats the .gg-page:has() scope to keep it above the generic rules.
    ================================================================================ */
 .portal-workspace {
     --portal-ink: var(--ledger-text-primary);
