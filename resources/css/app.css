@@ -574,6 +574,23 @@ html { scroll-behavior: smooth; }
     box-shadow: 4px 4px 0 var(--gg-line);
 }
 
+.gg-button-sm {
+    padding: .45rem .8rem;
+    font-size: .8rem;
+}
+
+.gg-button-ghost {
+    color: var(--gg-text-sub);
+    background: transparent;
+    border: 2px solid transparent;
+    box-shadow: none;
+}
+
+.gg-button-ghost:hover {
+    color: var(--gg-text);
+    border-color: var(--gg-line);
+}
+
 .gg-button-white {
     color: #07191c;
     background: var(--secondary);
@@ -1832,6 +1849,22 @@ html { scroll-behavior: smooth; }
 
     & .gg-button-surface:hover {
         border-color: var(--portal-accent);
+    }
+
+    & .gg-button-ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--portal-muted);
+    }
+
+    & .gg-button-ghost:hover {
+        background: var(--portal-surface-soft);
+        color: var(--portal-ink);
+    }
+
+    & .gg-button-sm {
+        padding: 0.45rem 0.8rem;
+        font-size: 0.8rem;
     }
 
     & .theme-toggle-trigger {

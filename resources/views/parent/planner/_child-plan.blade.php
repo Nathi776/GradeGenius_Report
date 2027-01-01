@@ -179,7 +179,7 @@
                     <span id="char-count">Max 280 characters</span>
                 </div>
             </div>
-            <button type="submit" class="gg-brutal-card inline-flex items-center gap-2 rounded-xl border-2 border-black bg-butter px-4 py-2.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-blue">
+            <button type="submit" class="gg-button gg-button-primary">
                 @include('partials.icon', ['name' => 'sparkles', 'size' => 16])
                 Send Encouragement
             </button>

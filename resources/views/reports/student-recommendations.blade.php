@@ -99,7 +99,7 @@
                         Study planner
                     </h2>
                     <p class="mt-3 text-sm text-muted">Turn this list into a week of short revision sessions.</p>
-                    <a href="{{ route('student.planner') }}" class="mt-3 inline-flex items-center rounded-lg border border-line bg-card-2 px-3 py-1.5 text-sm font-medium text-ink hover:border-blue focus-visible:outline-2 focus-visible:outline-blue">Open the planner</a>
+                    <a href="{{ route('student.planner') }}" class="mt-3 gg-button gg-button-surface gg-button-sm">Open the planner</a>
                 </section>
             </aside>
         </div>

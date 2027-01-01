@@ -57,7 +57,7 @@
                     class="recap-nav-btn inline-flex items-center rounded-xl border border-line bg-card-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-black">
                     Next Week →
                 </a>
-                <button type="button" onclick="window.print()" class="gg-brutal-card inline-flex items-center gap-2 rounded-xl border-2 border-black bg-butter px-4 py-2 text-xs font-semibold text-ink transition hover:-translate-y-0.5">
+                <button type="button" onclick="window.print()" class="gg-button gg-button-surface gg-button-sm">
                     @include('partials.icon', ['name' => 'printer', 'size' => 15])
                     Print / Save PDF
                 </button>

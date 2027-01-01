@@ -21,7 +21,7 @@
                     @endforeach
                 @endif
                 <a href="{{ route('parent.home') }}#registered-learners-heading"
-                    class="inline-flex items-center gap-1 rounded-xl border border-dashed border-line px-3 py-1.5 text-xs font-semibold text-muted hover:border-black hover:text-ink">
+                    class="gg-button gg-button-ghost gg-button-sm">
                     + Link Another Child
                 </a>
             </div>
@@ -33,7 +33,7 @@
                         Weekly Recap
                     </a>
                 @endif
-                <button type="button" onclick="window.print()" class="gg-brutal-card inline-flex items-center gap-2 rounded-xl border-2 border-black bg-butter px-3.5 py-2 text-xs font-semibold text-ink transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-blue">
+                <button type="button" onclick="window.print()" class="gg-button gg-button-surface gg-button-sm">
                     @include('partials.icon', ['name' => 'printer', 'size' => 15])
                     Print Plan
                 </button>
@@ -68,7 +68,7 @@
                 <h2 class="mt-4 text-xl font-bold text-ink">No linked children yet</h2>
                 <p class="mt-2 text-sm text-muted">Link a learner account from student registration or settings to view and encourage their study revision schedule.</p>
                 <div class="mt-5">
-                    <a href="{{ route('parent.home') }}#registered-learners-heading" class="gg-brutal-card inline-flex items-center gap-2 rounded-xl border-2 border-black bg-butter px-5 py-2.5 text-sm font-semibold text-ink">
+                    <a href="{{ route('parent.home') }}#registered-learners-heading" class="gg-button gg-button-primary">
                         Link Child
                     </a>
                 </div>

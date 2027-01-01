@@ -25,7 +25,7 @@
             </div>
             <div class="no-print flex items-center gap-2">
                 <button type="button" onclick="window.print()"
-                    class="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand/40">
+                    class="gg-button gg-button-surface gg-button-sm">
                     @include('partials.icon', ['name' => 'printer', 'size' => 15])
                     <span>Print Report Card</span>
                 </button>
@@ -128,7 +128,7 @@
                     <h2 id="subjects-heading" class="text-lg font-bold">Subject by subject</h2>
                     <p class="mt-1 text-sm text-muted">Open a subject to see what to work on and ideas for home.</p>
                 </div>
-                <button type="button" data-toggle-all class="rounded-lg border border-line bg-card-2 px-3 py-1.5 text-sm text-sky hover:border-blue focus-visible:outline-2 focus-visible:outline-blue">Expand all</button>
+                <button type="button" data-toggle-all class="gg-button gg-button-surface gg-button-sm">Expand all</button>
             </div>
 
             <div class="mt-4 space-y-3">
