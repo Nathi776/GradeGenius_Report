@@ -8,6 +8,7 @@ use App\Http\Controllers\LearnerResultController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ParentActivityController;
 use App\Http\Controllers\ParentDashboardController;
+use App\Http\Controllers\ParentNotificationSettingsController;
 use App\Http\Controllers\ParentPlannerController;
 use App\Http\Controllers\ParentReportController;
 use App\Http\Controllers\ParentStudentLinkController;
@@ -126,6 +127,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->group(function (): void {
             Route::get('/', ParentDashboardController::class)
                 ->name('home');
+            Route::get('/notification-settings', [ParentNotificationSettingsController::class, 'edit'])
+                ->name('notification-settings.edit');
+            Route::put('/notification-settings', [ParentNotificationSettingsController::class, 'update'])
+                ->name('notification-settings.update');
             Route::post('/links/{student}/confirm', [ParentStudentLinkController::class, 'confirm'])
                 ->whereNumber('student')
                 ->name('links.confirm');

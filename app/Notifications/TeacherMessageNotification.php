@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\TeacherMessage;
+use App\Notifications\Channels\WhatsappChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -18,7 +19,7 @@ class TeacherMessageNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', WhatsappChannel::class];
     }
 
     /**
@@ -35,6 +36,21 @@ class TeacherMessageNotification extends Notification
             'type' => $this->message->type,
             'preview' => Str::limit($this->message->body, 90),
             'action_url' => route('parent.messages.show', $this->message->id),
+        ];
+    }
+
+    /**
+     * @return array{template: string, variables: list<string>}
+     */
+    public function toWhatsapp(object $notifiable): array
+    {
+        return [
+            'template' => 'teacher_message',
+            'variables' => [
+                $this->message->teacher->name,
+                Str::before($this->message->student->name, ' '),
+                route('parent.messages.show', $this->message->id),
+            ],
         ];
     }
 }

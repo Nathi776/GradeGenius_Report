@@ -46,7 +46,7 @@
             ],
             'Account' => [
                 ['key' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'href' => route('notifications.index')],
-                ['key' => 'settings', 'label' => 'Settings', 'icon' => 'sliders', 'href' => null],
+                ['key' => 'settings', 'label' => 'Settings', 'icon' => 'sliders', 'href' => route('parent.notification-settings.edit')],
             ],
         ];
     @endphp

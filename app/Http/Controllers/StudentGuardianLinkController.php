@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\GuardianLinkRequestNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,8 @@ class StudentGuardianLinkController extends Controller
                 'status' => 'pending',
             ],
         ]);
+
+        $parent->notify(new GuardianLinkRequestNotification($request->user()));
 
         return back()->with('status', 'Your guardian link request has been submitted and is awaiting parent confirmation.');
     }

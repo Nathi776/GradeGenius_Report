@@ -164,8 +164,14 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'verification_code_expires_at' => 'datetime',
             'verification_code_sent_at' => 'datetime',
+            'whatsapp_opt_in_at' => 'datetime',
             'password' => 'hashed',
             'shares_activity' => 'boolean',
         ];
+    }
+
+    public function canReceiveWhatsapp(): bool
+    {
+        return $this->whatsapp_number !== null && $this->whatsapp_opt_in_at !== null;
     }
 }
